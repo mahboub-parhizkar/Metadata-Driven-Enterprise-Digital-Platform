@@ -615,7 +615,7 @@ Representative structure:
 
 ## 24. Canonical Status
 
-Recommended values:
+Recommended **simplified** consumer-facing values (projection layer):
 
 ```text
 ACCEPTED
@@ -628,9 +628,9 @@ CANCELLED
 UNKNOWN
 ```
 
-These are integration-operation statuses.
+These are integration-operation status *projections* for insurance consumers and UI.
 
-They do not replace business aggregate statuses.
+Hub SoR (`integration-hub/03` / `10`, ADR-008) uses a richer lifecycle including `CREATED`, `VALIDATING`, `QUEUED`, routing/submission/callback states, and terminal outcomes. Map Hub → simplified statuses explicitly (for example `CREATED`/`VALIDATING` → `ACCEPTED` projection). Do not treat simplified statuses as a parallel Hub truth, and do not replace business aggregate statuses.
 
 ---
 
@@ -2243,7 +2243,7 @@ Provider maintenance should support:
 
 ## 121. Integration Hub APIs
 
-Representative endpoints:
+Representative endpoints (aligned to Integration Hub catalogue SoR in `integration-hub/10-integration-api-and-event-catalogue.md` and **ADR-008** / **ADR-016**). Insurance must not invent a parallel `/connectors` resource tree.
 
 ```text
 POST /api/integration-hub/v1/operations
@@ -2251,10 +2251,14 @@ GET  /api/integration-hub/v1/operations/{operationId}
 POST /api/integration-hub/v1/operations/{operationId}/commands/retry
 POST /api/integration-hub/v1/operations/{operationId}/commands/cancel
 GET  /api/integration-hub/v1/operations/{operationId}/evidence
-GET  /api/integration-hub/v1/connectors
-GET  /api/integration-hub/v1/connectors/{connectorInstanceId}
-POST /api/integration-hub/v1/connectors/{connectorInstanceId}/commands/validate
-POST /api/integration-hub/v1/connectors/{connectorInstanceId}/commands/activate
+GET  /api/integration-hub/v1/connector-definitions
+GET  /api/integration-hub/v1/connector-definitions/{connectorDefinitionId}
+GET  /api/integration-hub/v1/connector-versions/{connectorVersionId}
+POST /api/integration-hub/v1/connector-versions/{connectorVersionId}/commands/validate
+GET  /api/integration-hub/v1/connector-instances
+GET  /api/integration-hub/v1/connector-instances/{connectorInstanceId}
+POST /api/integration-hub/v1/connector-instances/{connectorInstanceId}/commands/validate
+POST /api/integration-hub/v1/connector-instances/{connectorInstanceId}/commands/activate
 POST /api/integration-hub/v1/reconciliations
 GET  /api/integration-hub/v1/reconciliations/{reconciliationId}
 ```
@@ -2273,21 +2277,26 @@ They are not exposed as insurance domain APIs.
 
 ## 123. Integration Events
 
-Representative events:
+Representative Hub-owned events (Hub `10` is SoR; see also `architecture-freeze/event-name-map.md`):
 
 ```text
-IntegrationOperationAccepted
+IntegrationOperationCreated
+IntegrationOperationQueued
 IntegrationOperationCompleted
 IntegrationOperationFailed
 IntegrationOperationCancelled
 IntegrationCallbackReceived
 IntegrationCallbackRejected
-ConnectorActivated
-ConnectorDegraded
-ConnectorSuspended
+ConnectorInstanceActivated
+ConnectorInstanceDegraded
+ConnectorInstanceSuspended
 IntegrationReconciliationCompleted
 IntegrationReconciliationExceptionDetected
 ```
+
+**Projection note:** Insurance docs historically listed `IntegrationOperationAccepted` as a primary Hub emit. Hub SoR uses `IntegrationOperationCreated` / `IntegrationOperationQueued` (and the richer lifecycle). `IntegrationOperationAccepted` may exist only as a **consumer/UI projection** of create/queue acceptance—not a second lifecycle truth. Prefer consuming Hub canonical names.
+
+**Status projection note:** Insurance simplified operation statuses (for example `ACCEPTED`, `IN_PROGRESS`, `COMPLETED`, …) map from the Hub rich lifecycle (`CREATED` / `VALIDATING` → ACCEPTED projection; `QUEUED` / submission / polling → `IN_PROGRESS`; terminal Hub outcomes → `COMPLETED` / failure / `CANCELLED`). Simplified statuses must not replace Hub SoR status fields.
 
 ---
 
@@ -2566,29 +2575,38 @@ Migration shall not:
 
 The first integration slice should prove canonical operations, provider mapping, callbacks, reconciliation, and evidence for one motor-insurance journey.
 
+Per **ADR-031** / **ADR-019**, the first vertical emphasizes **VerifyVehicle via Hub simulator** as the primary proving path. Broader multi-provider simulators below are aspirational catalogue coverage, not M1 mandatory scope.
+
 ---
 
 ## 140. Slice Scope
 
-Support:
+Support (catalogue aspirational; **M1 mandatory** subset in bold):
 
-- one tenant;
-- one broker partner;
-- one vehicle data provider simulator;
-- one payment provider simulator;
-- one repair assessment provider simulator;
-- one notification provider;
-- one document-signature provider simulator;
-- one regulatory registry simulator;
-- one accounting export stub;
-- one reconciliation process.
+- **one tenant**;
+- **one broker partner**;
+- **one vehicle data provider simulator (VerifyVehicle)**;
+- one payment provider simulator (later verticals);
+- one repair assessment provider simulator (later);
+- one notification provider (as needed for quote UX);
+- one document-signature provider simulator (later);
+- one regulatory registry simulator (later);
+- one accounting export stub (later);
+- one reconciliation process (as required for the VerifyVehicle path).
 
 ---
 
 ## 141. Initial Canonical Operations
 
+**First-vertical (M1) priority:**
+
 ```text
 VerifyVehicle
+```
+
+**Later / expanded catalogue** (not first-vertical success criteria; `QueryServiceStatus` and payment/claims ops may follow after freeze gates):
+
+```text
 AuthorizePayment
 CapturePayment
 QueryPaymentStatus

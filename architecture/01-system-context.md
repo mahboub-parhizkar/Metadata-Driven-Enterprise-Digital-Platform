@@ -705,18 +705,13 @@ External content providers may include:
 
 ### 23.1 Platform Responsibility
 
-The platform owns:
+Document ownership follows a three-layer model (ADR-032):
 
-- business association;
-- tenant scope;
-- classification;
-- retention;
-- access;
-- document metadata;
-- template version;
-- audit.
+- **Document Service** owns rendering, templates, technical document metadata, and secure object references.
+- **Owning domain / Insurance Document context** owns business association and business evidence meaning.
+- **Integration Hub** owns external document-provider transport only.
 
-The provider owns its specialized technical service.
+Across those layers the platform also governs tenant scope, classification, retention, access, template versioning, and audit as applicable to each owner. The external provider owns its specialized technical service.
 
 ---
 
@@ -1075,24 +1070,27 @@ sequenceDiagram
     autonumber
     actor Designer
     participant Studio as Product Studio
-    participant Metadata as Metadata Control Plane
+    participant DraftStore as Studio Draft Workspace
+    participant Metadata as Metadata Runtime
     participant Preview as Sandbox Runtime
     participant Reviewer
     participant Runtime as Runtime Resolver
 
     Designer->>Studio: Create or modify artifact draft
-    Studio->>Metadata: Save draft revision
-    Studio->>Metadata: Validate draft
-    Metadata-->>Studio: Validation results
+    Studio->>DraftStore: Save draft revision
+    Studio->>Studio: Validate draft
+    Studio-->>Designer: Validation results
     Designer->>Studio: Preview candidate behavior
     Studio->>Preview: Execute isolated preview
     Preview-->>Studio: Result and trace
     Designer->>Studio: Submit for review
     Reviewer->>Studio: Approve
-    Studio->>Metadata: Publish immutable version
+    Studio->>Metadata: Publish immutable package
     Studio->>Metadata: Request activation
     Runtime->>Metadata: Resolve active version
 ```
+
+Drafts are owned by Product Studio Draft Workspace. Metadata Runtime never stores drafts (ADR-020, ADR-006).
 
 ### 39.1 Context Meaning
 

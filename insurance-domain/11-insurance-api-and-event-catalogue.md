@@ -144,6 +144,13 @@ It depends on shared platform contracts for:
 - API gateway;
 - security controls.
 
+Insurance API and event contracts shall also align to the freeze shared contracts under `architecture-freeze/contracts/`:
+
+- [`shared-error-contract-v1`](../architecture-freeze/contracts/shared-error-contract-v1.md) — canonical synchronous API error shape (`errorCode`, Problem Details extensions);
+- [`shared-event-envelope-v1`](../architecture-freeze/contracts/shared-event-envelope-v1.md) — canonical Kafka/domain event envelope fields and versioning rules.
+
+Context-owned catalogues in this document remain authoritative for resources, commands, queries, and event *types*; shared contracts govern cross-cutting envelope and error shape.
+
 ---
 
 ## 3. Audience
@@ -1352,6 +1359,115 @@ GetCommissionEvidence
 
 ---
 
+## 50A. Insurance Documents APIs
+
+Design-level catalogue for path prefix `/api/insurance-documents/v1` (topic family `insurance.documents`). Ownership follows **ADR-032**: Insurance Document owns business evidence association; platform Document Service owns file/object mechanics; Integration Hub owns external document *transport* only.
+
+### Primary Resources
+
+```text
+document-associations
+document-requests
+evidence-packages
+render-requests
+signature-requests
+```
+
+### Primary Commands
+
+```text
+AssociateDocument
+RequestDocumentRender
+RequestDocumentPackage
+RequestExternalSignature
+RecordSignatureCompleted
+DetachDocument
+MarkDocumentSuperseded
+```
+
+### Primary Queries
+
+```text
+GetDocumentAssociation
+ListDocumentsForAggregate
+GetDocumentEvidence
+GetSignatureStatus
+```
+
+---
+
+## 50B. Insurance Reporting APIs
+
+Design-level catalogue for path prefix `/api/insurance-reporting/v1` (topic family `insurance.reporting`). Reporting exposes governed insurance data products and operational report requests; it does not become System of Record for Policy, Claim, Billing, or Payment aggregates.
+
+### Primary Resources
+
+```text
+report-definitions
+report-runs
+data-product-subscriptions
+export-jobs
+```
+
+### Primary Commands
+
+```text
+RequestReportRun
+CancelReportRun
+SubscribeDataProduct
+RequestExportJob
+AcknowledgeExportDelivery
+```
+
+### Primary Queries
+
+```text
+GetReportDefinition
+GetReportRun
+ListReportRuns
+GetExportJob
+GetDataProductSubscription
+```
+
+---
+
+## 50C. Regulatory Evidence APIs
+
+Design-level catalogue for path prefix `/api/insurance-regulatory/v1` (topic family `insurance.regulatory`). Regulatory Evidence packages are distinct from file blobs and from metadata packages (ADR-032).
+
+### Primary Resources
+
+```text
+regulatory-evidence-packages
+regulatory-submissions
+evidence-holds
+jurisdiction-requirements
+```
+
+### Primary Commands
+
+```text
+CreateRegulatoryEvidencePackage
+CompleteRegulatoryEvidencePackage
+PrepareRegulatorySubmission
+SendRegulatorySubmission
+RecordRegulatoryAcceptance
+RecordRegulatoryRejection
+ApplyRegulatoryEvidenceHold
+ReleaseRegulatoryEvidenceHold
+```
+
+### Primary Queries
+
+```text
+GetRegulatoryEvidencePackage
+GetRegulatorySubmission
+ListEvidenceHolds
+GetJurisdictionRequirement
+```
+
+---
+
 # Part VIII — Event Model
 
 ---
@@ -1674,9 +1790,10 @@ QuoteSuperseded
 QuoteExpired
 QuoteWithdrawn
 QuoteAccepted
-PolicyIssuanceRequested
 ProposalConverted
 ```
+
+**Ownership (ADR-030):** Proposal/Quote owns `QuoteAccepted` and `ProposalConverted` (and equivalent proposal-side conversion facts). Proposal must **not** emit `PolicyIssuanceRequested`, `PolicyIssued`, or `PolicyIssuanceRejected`.
 
 ---
 
@@ -1700,6 +1817,8 @@ PolicyVoided
 PolicyClosed
 PolicyDocumentRequested
 ```
+
+**Ownership (ADR-030):** Policy Administration alone owns `PolicyIssuanceRequested`, `PolicyIssued`, and `PolicyIssuanceRejected`. Typical flow: Proposal emits conversion/acceptance facts → Policy starts issuance → Policy emits the three issuance lifecycle events.
 
 ---
 
@@ -2488,7 +2607,7 @@ Required:
 
 ## 119. Phase 1 Proposal Contracts
 
-Required:
+Required for the canonical first vertical (ADR-031) — Proposal/Quote path:
 
 - Create Proposal;
 - Save Draft;
@@ -2497,20 +2616,22 @@ Required:
 - Request Underwriting;
 - Generate Quote;
 - Accept Quote;
-- Request Policy Issuance;
 - QuoteAccepted;
-- PolicyIssuanceRequested.
+- ProposalConverted.
+
+Production Policy issuance commands/events are **not** Proposal-owned (ADR-030) and are gated outside the first vertical (ADR-031).
 
 ---
 
 ## 120. Phase 1 Policy Contracts
 
-Required:
+Required when Policy issuance workstream is unblocked after freeze sign-off and Priority gates (not first-vertical M1 success criteria per ADR-031):
 
 - Issue Policy;
 - Get Policy;
 - Get Policy Version at Time;
 - Get Coverage at Time;
+- PolicyIssuanceRequested;
 - PolicyIssued;
 - PolicyIssuanceRejected.
 

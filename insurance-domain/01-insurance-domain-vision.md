@@ -627,7 +627,7 @@ It should support:
 - decision evidence;
 - escalation.
 
-Underwriting decisions may be driven by Decision Runtime but are owned as insurance business records by Underwriting or Proposal, according to the final bounded-context model.
+Underwriting decisions may be driven by Decision Runtime but are owned as insurance business records by the **Underwriting** bounded context. Proposal may request underwriting and apply outcomes to the proposal journey; it does not own the underwriting decision SoR. (Architecture freeze / context map alignment.)
 
 ---
 
@@ -1056,11 +1056,11 @@ flowchart LR
 
 - Product lifecycle belongs to Product and Coverage.
 - Proposal lifecycle belongs to Proposal and Quote.
-- Underwriting decision lifecycle belongs to Underwriting or Proposal according to final context boundaries.
+- Underwriting decision lifecycle belongs to **Underwriting** (Underwriting owns UW decisions; Proposal requests and consumes outcomes).
 - Policy lifecycle belongs to Policy Administration.
 - Endorsement lifecycle belongs to Endorsement.
 - Renewal lifecycle belongs to Renewal.
-- Cancellation lifecycle belongs to Cancellation or Policy Administration.
+- Cancellation lifecycle belongs to **Cancellation** (Cancellation context owns cancellation cases; Policy Administration applies resulting Policy status).
 - Claim lifecycle belongs to Claims.
 - Invoice lifecycle belongs to Billing.
 - Payment lifecycle belongs to Payments.
@@ -1068,6 +1068,8 @@ flowchart LR
 - Commission lifecycle belongs to Commission.
 
 Workflow definitions coordinate these lifecycles but do not replace them.
+
+Lifecycle ownership above is frozen to the capability and bounded-context map (architecture-freeze cross-pack remediation).
 
 ---
 
@@ -1503,27 +1505,22 @@ The first insurance slice should prove the platform architecture with controlled
 
 ## 59. Recommended Pilot
 
-Recommended pilot:
+Recommended pilot (canonical first vertical — **ADR-031**):
 
-> Motor insurance proposal and quote for one tenant, one broker channel, one locale, and one product version.
+> Motor insurance **Proposal/Quote** for one tenant, one broker channel, one locale, and one product version, with **Form** + **Rule/Decision** providers and **VerifyVehicle** via **Hub simulator**.
 
 The pilot should include:
 
 - Product Studio product version;
-- one proposal form;
-- one rating model;
-- basic eligibility;
-- simple underwriting outcome;
+- one proposal form (Form provider);
+- Rule/Decision provider evaluation for eligibility / simple UW outcome;
 - quote generation;
 - package publication;
 - Metadata Runtime registration;
 - activation;
 - Form Runtime rendering;
-- Rule or Decision Runtime evaluation;
 - Proposal aggregate;
-- generated quote document;
-- notification;
-- one external mock integration;
+- **VerifyVehicle** through Integration Hub **simulator** (not a real vehicle provider);
 - full observability;
 - rollback package.
 
@@ -1531,8 +1528,11 @@ The pilot should include:
 
 ## 60. Pilot Exclusions
 
-The first pilot should exclude:
+The first pilot / first vertical (**ADR-031**) shall **explicitly exclude**:
 
+- production **Policy issuance**;
+- **Billing**, **Payment**, and **Claims** production paths;
+- **real** external connectors (simulator-only for VerifyVehicle);
 - production claims;
 - broad billing;
 - complex collections;
@@ -1554,14 +1554,15 @@ The first pilot should exclude:
 - activation resolves deterministically;
 - form renders;
 - proposal persists;
-- premium calculation is reproducible;
-- underwriting result has reason codes;
-- quote document is generated;
+- Rule/Decision evaluation has reason codes;
+- quote can be generated/offered on the proposal path;
+- VerifyVehicle simulator path completes via Hub;
 - tenant isolation passes;
 - observability is complete;
 - rollback works;
 - Product Studio outage does not stop existing quote flow;
-- business owner accepts the outcome.
+- business owner accepts the outcome;
+- success does **not** require production Policy issuance, Billing, Payment, Claims, or real connectors (ADR-031).
 
 ---
 
@@ -1571,15 +1572,15 @@ The first pilot should exclude:
 
 ## 62. Evolution Stages
 
-### Stage 1 — Proposal and Quote
+### Stage 1 — Proposal and Quote (first vertical / ADR-031)
 
 - product definition;
 - form;
-- rating;
-- underwriting;
-- quote document.
+- rule/decision;
+- VerifyVehicle Hub simulator;
+- quote path (no production Policy issuance).
 
-### Stage 2 — Policy Issuance
+### Stage 2 — Policy Issuance (later milestone; after freeze sign-off and Priority gates)
 
 - policy aggregate;
 - issuance;
@@ -1727,7 +1728,7 @@ This document confirms:
 10. External interactions use Integration Hub.
 11. AI is assistive by default and controlled for high-impact use.
 12. Regulatory evidence is built into business transactions.
-13. The first pilot is a narrow motor proposal-and-quote flow.
+13. The first pilot / first vertical is Motor Proposal/Quote + Form + Rule/Decision + VerifyVehicle Hub simulator (**ADR-031**); production Policy issuance is a later milestone.
 14. Claims and billing require dedicated architecture before broad coding.
 15. The next document is the capability and bounded-context map.
 

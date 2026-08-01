@@ -265,7 +265,7 @@ Promotion may add environment evidence, but it cannot alter package content.
 
 ## 11. Active
 
-Active means Metadata Service has an activation record that selects the package for runtime resolution under an explicit scope.
+Active means Metadata Runtime has an activation record that selects the package for runtime resolution under an explicit scope.
 
 ---
 
@@ -315,7 +315,7 @@ flowchart TB
     PackageStore["Immutable Package Store"]
     Registry["Publication Registry"]
     Promotion["Promotion Service"]
-    Metadata["Metadata Service"]
+    Metadata["Metadata Runtime"]
     Audit["Audit Service"]
     Kafka["Kafka"]
     Observe["Observability"]
@@ -440,9 +440,9 @@ The Integrity Service calculates and verifies:
 
 ## 22. Publication Registry
 
-The Publication Registry is the authoritative catalogue of published versions and packages.
+The Publication Registry is the Studio-side publication coordination catalogue / projection of published versions and packages. The authoritative Package Registry is Metadata Runtime (ADR-020).
 
-It stores:
+It stores Studio-coordinated publication process views such as:
 
 - package identity;
 - artifact versions;
@@ -455,13 +455,15 @@ It stores:
 - promotion history;
 - revocation state.
 
+Authoritative package metadata, promotion eligibility, and activation remain owned by Metadata Runtime.
+
 ---
 
 ## 23. Promotion Service
 
-The Promotion Service moves an immutable package through controlled stages.
+Product Studio initiates and requests promotion. Metadata Runtime owns promotion eligibility as the system of record (ADR-020).
 
-It verifies:
+The Studio Promotion Service coordinates the request and verifies design-time and process gates such as:
 
 - package integrity;
 - environment eligibility;
@@ -472,18 +474,21 @@ It verifies:
 - schema compatibility;
 - release policy.
 
+Promotion eligibility decisions and authoritative promotion records are owned by Metadata Runtime.
+
 ---
 
-## 24. Metadata Service Boundary
+## 24. Metadata Runtime Boundary
 
-Metadata Service owns:
+Metadata Runtime owns:
 
-- published metadata registry used by runtime;
+- Package Registry used by runtime;
+- promotion eligibility;
 - activation registry;
 - runtime resolution;
 - environment and tenant activation state.
 
-Product Studio coordinates publication and promotion but does not replace Metadata Service as runtime authority.
+Product Studio owns drafts and publication requests, and may coordinate publication and promotion UX, but does not replace Metadata Runtime as package, promotion-eligibility, activation, or resolution authority (ADR-020).
 
 ---
 
@@ -1191,9 +1196,9 @@ Activation requires:
 
 ## 68. Activation Ownership
 
-Metadata Service owns activation state.
+Metadata Runtime owns activation state and activation eligibility.
 
-Product Studio may provide activation UI and governance coordination.
+Product Studio may provide activation UI and governance coordination, and may request activation only (ADR-020).
 
 ---
 
@@ -1532,9 +1537,9 @@ Package export requires:
 | Publication request | Product Studio Publication Capability |
 | Publication process state | Product Studio Publication Capability |
 | Package object | Immutable Package Store |
-| Publication registry | Metadata Service or delegated Publication Registry |
-| Promotion record | Promotion Capability |
-| Activation record | Metadata Service |
+| Publication registry / Package Registry | Metadata Runtime Package Registry |
+| Promotion record | Metadata Runtime |
+| Activation record | Metadata Runtime |
 | Audit evidence | Audit Service |
 | Validation evidence | Validation Capability |
 | Approval evidence | Review Capability |
@@ -1681,7 +1686,7 @@ Events shall include:
 
 Consumers may include:
 
-- Metadata Service;
+- Metadata Runtime;
 - runtime cache invalidation;
 - observability;
 - audit correlation;
@@ -2149,7 +2154,7 @@ This document confirms:
 6. Promotion moves the same package without rebuilding.
 7. Package integrity is verified through hashes and optional signatures.
 8. Packages contain no secret values.
-9. Metadata Service owns activation state.
+9. Metadata Runtime owns activation and promotion eligibility.
 10. Rollback activates a prior immutable package.
 11. Revocation is available for severe defects.
 12. Tenant scope is preserved across publication, promotion, and activation.
@@ -2193,7 +2198,7 @@ The next Product Studio documents are:
 9. Is the publication workflow safely retryable?
 10. Is package storage truly immutable?
 11. Does promotion preserve identical content?
-12. Is activation handoff correctly owned by Metadata Service?
+12. Is activation handoff correctly owned by Metadata Runtime?
 13. Are effective dating and rollout scopes deterministic?
 14. Is rollback safe?
 15. Is revocation strong enough?

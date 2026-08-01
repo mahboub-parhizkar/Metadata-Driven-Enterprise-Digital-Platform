@@ -1167,7 +1167,7 @@ It owns business-person meaning.
 
 ### 42.2 Boundary
 
-Metadata Service owns artifact lifecycle.
+Metadata Runtime owns package lifecycle (registry, activation, resolution).
 
 Product Interpretation owns insurance semantics.
 
@@ -1252,10 +1252,28 @@ Endorsement Context remains the system of record.
 - invoice;
 - billing schedule;
 - adjustment;
-- refund;
+- refund obligation (not payment execution);
+- reconciliation references;
+- financial billing events.
+
+---
+
+## 46A. Payment Context
+
+### 46A.1 Responsibilities
+
+- payment attempt;
+- payment execution;
+- payment status;
 - payment allocation;
-- reconciliation;
-- financial events.
+- refund execution;
+- reversal execution.
+
+Payment owns allocation and execution of money movement. Billing owns the receivable/obligation side. See ADR-029.
+
+### 46A.2 Boundary with Claims
+
+Claims owns payment authorization for claim payouts. Payment executes authorized payouts; Claims does not execute payment.
 
 ---
 
@@ -1273,6 +1291,10 @@ Endorsement Context remains the system of record.
 - payment authorization;
 - claim documents;
 - claim lifecycle.
+
+### 47.2 Boundary with Payment
+
+Claims owns payment authorization. Payment Context executes authorized payouts (ADR-029).
 
 ---
 
@@ -1647,10 +1669,11 @@ Examples:
 
 - Identity Platform owns identity records.
 - Tenant Management owns tenant records.
-- Metadata Service owns artifact registry and publication records.
+- Metadata Runtime owns Package Registry, promotion eligibility, activation, and resolution; Product Studio owns drafts and publication requests (ADR-020).
 - Policy owns policy data.
 - Endorsement owns endorsement data.
 - Billing owns billing obligations.
+- Payment owns payment attempts, execution, status, allocation, refund execution, and reversal execution.
 - Claims owns claims.
 - Audit Service owns audit records.
 

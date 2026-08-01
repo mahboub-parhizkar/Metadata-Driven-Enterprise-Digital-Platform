@@ -730,7 +730,7 @@ Recommended phases:
 Phase 0 — Architecture Freeze and Engineering Foundations
 Phase 1 — Product Studio and Integration Hub Foundations
 Phase 2 — Metadata Runtime and Motor Product Publication
-Phase 3 — Motor Proposal, Quote, and Policy Issuance
+Phase 3 — Motor Proposal/Quote First Vertical (VerifyVehicle simulator)
 Phase 4 — Billing, Payment, and Broker Commission
 Phase 5 — Policy Servicing and Renewal
 Phase 6 — Motor Claims
@@ -738,6 +738,8 @@ Phase 7 — Regulatory Evidence and Reporting
 Phase 8 — Production Pilot and Controlled Migration
 Phase 9 — Product and Jurisdiction Expansion
 ```
+
+**Scope label note (ADR-031):** Phase 3 is the canonical first vertical — Motor **Proposal/Quote** + Form + Rule/Decision + Hub **VerifyVehicle simulator**. Production **Policy issuance** is a **later milestone** after architecture freeze sign-off and Priority gates (not Phase 3 / M1 exit criteria). Phase numbering and delivery dates are unchanged; only scope labels are clarified.
 
 The phases may overlap under the dependency and quality rules in this document.
 
@@ -1003,20 +1005,22 @@ sequenceDiagram
 
 ---
 
-# Part X — Phase 3: Motor Proposal, Quote, and Policy Issuance
+# Part X — Phase 3: Motor Proposal/Quote First Vertical
 
 ## 51. Objectives
 
-Deliver the first end-to-end customer-value slice:
+Deliver the canonical first vertical (**ADR-031**):
 
 ```text
 Broker or staff creates Proposal
-→ validates motor risk
-→ obtains Rating and Underwriting
+→ validates motor risk (Form + Rule/Decision)
+→ VerifyVehicle via Hub simulator
+→ obtains Rating / Underwriting outcomes as in scope
 → offers Quote
 → accepts Quote
-→ issues Policy
 ```
+
+Production Policy issuance is **out of scope** for this phase's first-vertical exit criteria. Issuance remains a later controlled milestone after freeze sign-off and Priority gates.
 
 ## 52. Scope
 
@@ -1027,35 +1031,26 @@ Broker or staff creates Proposal
 - Broker Person;
 - customer Person;
 - broker Appointment;
-- Quote and Bind Authority;
+- Quote and Bind Authority (as needed for quote acceptance);
 - Servicing Relationship.
 
-### Proposal and Quote
+### Proposal and Quote (in scope)
 
 - Proposal;
 - Proposal Version;
 - motor form;
-- vehicle verification;
+- vehicle verification via **Hub simulator** (`VerifyVehicle`);
 - coverage selection;
 - validation;
-- Rating;
-- simple Underwriting;
+- Rating (as available for the slice);
+- simple Underwriting decision consumption;
 - Quote;
 - acceptance;
-- issuance request.
+- `QuoteAccepted` / `ProposalConverted` facts.
 
-### Policy
+### Policy (deferred from first vertical)
 
-- Policy Number;
-- Policy;
-- Policy Term;
-- Policy Version;
-- Party Snapshot;
-- Vehicle Snapshot;
-- Coverage Instance;
-- Premium Snapshot;
-- document request;
-- issuance event.
+Production Policy Number / Policy / Term / Version issuance is **not** Phase 3 first-vertical mandatory scope (ADR-031). Design contracts may remain catalogued for later milestones; release gates for production issuance remain conditional.
 
 ## 53. Rating and Underwriting Scope
 
@@ -1086,7 +1081,7 @@ Deliver only the UI needed for:
 - referral handling;
 - Quote display;
 - acceptance;
-- Policy inquiry.
+- optional Policy inquiry stubs only if needed for UX continuity (not production issuance).
 
 UI uses generated or contract-verified clients from OpenAPI.
 
@@ -1094,15 +1089,14 @@ UI uses generated or contract-verified clients from OpenAPI.
 
 - broker authority is enforced;
 - Proposal is versioned;
-- vehicle provider simulation works;
+- **VerifyVehicle** provider **simulation** works via Hub;
 - Quote is immutable after offer;
 - expired Quote cannot be accepted;
 - duplicate acceptance is idempotent;
-- Policy issues once;
-- Policy Version and package evidence are preserved;
-- document request is generated;
-- events and audit are correct;
-- first end-to-end motor journey passes.
+- Form + Rule/Decision path executes from activated packages;
+- events and audit are correct for Proposal/Quote path;
+- first end-to-end motor **Proposal/Quote + simulator** journey passes;
+- production Policy issuance, Billing, Payment, Claims, and real connectors are **not** required for Phase 3 first-vertical exit (ADR-031).
 
 ---
 
@@ -1852,12 +1846,15 @@ Outcome:
 - ADRs approved;
 - repository and governance ready.
 
-## 115. Milestone M1 — Author and Integrate
+## 115. Milestone M1 — Author and Integrate (first vertical)
 
-Outcome:
+Outcome (**ADR-031**):
 
 - motor product can be authored;
-- one canonical connector operation executes.
+- Form + Rule/Decision providers participate;
+- VerifyVehicle executes via Hub **simulator**;
+- Proposal/Quote path is demonstrable;
+- production Policy issuance / Billing / Payment / Claims / real connectors are **out of scope** for M1 success.
 
 ## 116. Milestone M2 — Publish and Execute
 
@@ -1865,11 +1862,12 @@ Outcome:
 
 - approved package is published, activated, resolved, and executed.
 
-## 117. Milestone M3 — Quote and Issue
+## 117. Milestone M3 — Quote Path Proven (Policy issuance later)
 
 Outcome:
 
-- broker creates Proposal, offers Quote, and issues Policy.
+- broker creates Proposal and offers/accepts Quote on the first-vertical path (ADR-031).
+- Production Policy issuance is a **later milestone** after architecture freeze sign-off and Priority gates—not an M3 first-vertical requirement.
 
 ## 118. Milestone M4 — Bill and Collect
 
@@ -2220,8 +2218,8 @@ This roadmap confirms:
 2. architecture is frozen before broad implementation.
 3. Product Design Studio and Integration Hub begin in parallel.
 4. Metadata Runtime follows immediately and proves immutable package execution.
-5. the first business vertical slice is motor Proposal, Quote, and Policy issuance.
-6. Billing, Payment, and Commission follow Policy issuance.
+5. the first business vertical slice is motor Proposal/Quote + Form + Rule/Decision + VerifyVehicle Hub simulator (**ADR-031**); production Policy issuance is later and gated.
+6. Billing, Payment, and Commission follow Policy issuance (after issuance milestone is unblocked).
 7. policy servicing precedes production Claims expansion.
 8. Claims depends on stable Policy historical inquiry and Payment contracts.
 9. Regulatory Evidence and Data Products are delivered before production expansion.

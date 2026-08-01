@@ -1,6 +1,6 @@
 # Integration Hub Inbound API, Callback, and File Ingestion Architecture
 Version: 1.0.0  
-Status: Draft  
+Status: Ready for Formal Architecture Approval  
 Last Updated: 2026-07-29  
 Author: Enterprise Platform Architecture Team  
 Document ID: INTHUB-ICF-006  
@@ -8,6 +8,8 @@ Owner: Integration Hub Inbound Architecture Lead
 Review Date: 2026-10-29  
 
 ---
+
+Architecture Approval Note: This document is **Ready for Formal Architecture Approval** — **not Approved**. Integration Hub remains the external-system boundary SoR per **ADR-008**; this status update follows architecture-freeze cross-pack remediation.
 
 ## 1. Purpose
 

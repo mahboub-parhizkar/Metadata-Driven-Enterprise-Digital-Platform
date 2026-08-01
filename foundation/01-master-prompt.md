@@ -1286,7 +1286,7 @@ The endorsement workflow MAY coordinate:
 - integration with external systems;
 - completion, rejection, cancellation, and compensation.
 
-The Endorsement bounded context owns the endorsement request, lifecycle, and endorsement-specific invariants. The Policy bounded context owns policy versioning and activation invariants. Billing owns receivables, refunds, and financial allocation. Temporal coordinates these participants without taking ownership of their data.
+The Endorsement bounded context owns the endorsement request, lifecycle, and endorsement-specific invariants. The Policy bounded context owns policy versioning and activation invariants. Billing owns receivables, invoices, and billed obligations. Payment owns payment execution and payment allocation (ADR-029). Temporal coordinates these participants without taking ownership of their data.
 
 ```mermaid
 sequenceDiagram

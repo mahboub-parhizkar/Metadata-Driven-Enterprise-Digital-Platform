@@ -1662,6 +1662,8 @@ ProposalExpired
 ProposalConverted
 ```
 
+**Ownership (ADR-030):** Proposal owns conversion/acceptance facts (`ProposalConverted`, and `QuoteAccepted` under Quote Events). Policy owns issuance request/result facts.
+
 ---
 
 ## 78. Quote Events
@@ -1676,10 +1678,9 @@ QuoteExpired
 QuoteWithdrawn
 QuoteAccepted
 QuoteCancelled
-PolicyIssuanceRequested
-PolicyIssuanceRejected
-PolicyIssuedFromQuote
 ```
+
+**Ownership (ADR-030):** Proposal/Quote owns `QuoteAccepted` and `ProposalConverted` (listed under Proposal Events). Policy Administration owns `PolicyIssuanceRequested`, `PolicyIssued`, and `PolicyIssuanceRejected`. Quote acceptance/conversion may *request* issuance; Proposal must not emit Policy issuance lifecycle events.
 
 ---
 

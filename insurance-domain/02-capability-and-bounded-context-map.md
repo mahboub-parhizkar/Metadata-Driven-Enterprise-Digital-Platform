@@ -1495,7 +1495,16 @@ Policy does not copy the Proposal database directly.
 
 ## 50. Policy-to-Billing Relationship
 
-Policy Administration emits:
+**Frozen pattern (ADR-028):** On `PolicyIssued` (and other explicitly catalogued billable policy facts), **Billing creates the obligation/invoice**.
+
+Flow:
+
+1. Policy Administration commits the Policy aggregate and writes a transactional outbox row in the same transaction.
+2. Kafka (via outbox) delivers `PolicyIssued` under the shared event envelope.
+3. Billing consumes the event idempotently and creates the Billing Obligation / Invoice.
+4. **Policy never writes Billing tables** and does not share Billing datasources.
+
+Policy Administration emits (among others):
 
 - PolicyIssued;
 - PolicyEndorsed;
@@ -1503,9 +1512,7 @@ Policy Administration emits:
 - PolicyCancelled;
 - PolicyReinstated.
 
-Billing consumes these events or receives explicit commands to create or adjust receivables.
-
-The exact pattern shall be defined in later documents.
+Synchronous Policy→Billing commands are discouraged as the primary path; if used for UX acknowledgement they must remain idempotent and must not share tables—the durable integration fact remains the event.
 
 Billing remains responsible for financial obligation creation.
 

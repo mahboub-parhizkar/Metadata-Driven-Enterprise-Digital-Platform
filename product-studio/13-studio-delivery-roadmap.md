@@ -282,7 +282,7 @@ The MVP shall include:
 - review and approval;
 - publication;
 - immutable package store;
-- Metadata Service registration;
+- Metadata Runtime registration;
 - activation request;
 - runtime metadata resolution;
 - form rendering;
@@ -674,7 +674,7 @@ Initial ADRs should include:
 6. package manifest version 1;
 7. tenant-isolation baseline;
 8. authentication integration;
-9. Metadata Service package-resolution contract;
+9. Metadata Runtime package-resolution contract;
 10. Temporal use in publication;
 11. expression and decision execution choices;
 12. search implementation timing.
@@ -901,7 +901,7 @@ Complete the first design-to-runtime vertical path.
 - package manifest;
 - package content hashing;
 - object storage;
-- Metadata Service registration;
+- Metadata Runtime registration;
 - publication event;
 - publication status;
 - retry and recovery.
@@ -931,7 +931,7 @@ Temporal may coordinate:
 - dependency locking;
 - package assembly;
 - object storage write;
-- Metadata Service registration;
+- Metadata Runtime registration;
 - audit;
 - event publication;
 - compensation or retry.
@@ -946,7 +946,7 @@ Temporal is not the artifact owner or system of record.
 - package is immutable;
 - package hash is reproducible;
 - dependency versions are exact;
-- Metadata Service registers the package;
+- Metadata Runtime registers the package;
 - package can be activated;
 - runtime resolves exact package;
 - runtime renders the proposal form;
@@ -1205,16 +1205,17 @@ Expand Product Studio into integration, document, and notification design while 
 
 ## 68. Connector Configuration Scope
 
+Studio-owned connector configuration is design-time reference metadata only (ADR-022):
+
 - connector-operation reference;
 - environment configuration reference;
-- credential reference;
-- timeout;
-- retry;
-- error mapping;
-- mock provider;
+- credential REFERENCE only (never secret values);
+- Hub resilience policy REFERENCE (timeout/retry owned by Integration Hub);
+- error mapping design reference;
+- mock/simulator reference;
 - monitoring metadata.
 
-Product Studio does not store provider credentials.
+Product Studio does not store provider credentials, live timeout, or live retry as systems of record.
 
 ---
 
@@ -1660,7 +1661,7 @@ The critical path is:
 5. validation;
 6. review and approval;
 7. package publication;
-8. Metadata Service registration;
+8. Metadata Runtime registration;
 9. activation;
 10. runtime form rendering;
 11. pilot readiness.
@@ -1675,8 +1676,8 @@ The critical path is:
 | Form Designer | Component registry, form schema, plugin host |
 | Validation | schemas, registry, dependency model |
 | Review | revisions, validation, identity |
-| Publication | approval, validation, object storage, Metadata Service |
-| Activation | package registration, tenant policy, Metadata Service |
+| Publication | approval, validation, object storage, Metadata Runtime |
+| Activation | package registration, tenant policy, Metadata Runtime |
 | Runtime Rendering | active package resolution, form runtime |
 | Pilot | all critical-path capabilities plus operations |
 
@@ -1754,7 +1755,7 @@ Required evidence:
 - integrity;
 - failure recovery;
 - audit;
-- Metadata Service registration.
+- Metadata Runtime registration.
 
 ---
 
@@ -1852,7 +1853,7 @@ Release units include:
 - artifact schemas;
 - component definitions;
 - validation providers;
-- Metadata Service;
+- Metadata Runtime;
 - runtime providers;
 - Integration Hub components;
 - package versions.

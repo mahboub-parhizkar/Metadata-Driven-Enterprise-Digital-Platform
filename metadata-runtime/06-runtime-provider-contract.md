@@ -41,11 +41,12 @@ Examples of Runtime Providers include:
 - Workflow Engine;
 - Document Service;
 - Notification Service;
-- Mapping Runtime;
 - Reporting Runtime;
 - Search Runtime;
 - AI Gateway;
 - Reference Data Runtime.
+
+**Clarification (ADR-022 / URI-OWN-021):** **Mapping Runtime is an Integration Hub module**, not a Metadata Runtime Provider Registry entry. Hub Mapping Runtime executes versioned mappings for connector I/O; it must not be registered as a Metadata Runtime Provider. For the canonical first vertical (**ADR-031**), Runtime Providers in scope are **Form** and **Rule/Decision**.
 
 This document defines:
 
@@ -316,9 +317,9 @@ Interprets:
 - localization;
 - delivery policy.
 
-### 8.7 Mapping Runtime
+### 8.7 Mapping Runtime (Hub module — not a Metadata Runtime Provider)
 
-Interprets:
+Mapping Runtime interprets:
 
 - source schema;
 - target schema;
@@ -326,6 +327,8 @@ Interprets:
 - transformations;
 - lookups;
 - error mapping.
+
+**Boundary:** Mapping Runtime lives in **Integration Hub** (see Hub `05` and **ADR-022**). It is listed here only for boundary clarity. It is **not** admitted to the Metadata Runtime Provider Registry. Do not treat Hub mapping packages as Metadata Runtime Provider executions.
 
 ---
 
@@ -1878,7 +1881,7 @@ Examples:
 - Form Runtime in one service;
 - Rule and Decision Engine in one service if boundaries remain explicit;
 - Workflow workers as separate deployables;
-- Mapping Runtime within Integration Hub;
+- Mapping Runtime within Integration Hub (Hub module; **not** a Metadata Runtime Provider Registry entry — ADR-022);
 - Document and Notification as separate services where side effects differ.
 
 ---

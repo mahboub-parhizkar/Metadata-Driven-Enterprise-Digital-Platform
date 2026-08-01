@@ -419,13 +419,14 @@ sequenceDiagram
     autonumber
     actor Designer
     participant Studio as Product Studio
-    participant Metadata as Metadata Service
+    participant DraftStore as Studio Draft Workspace / Draft Store
+    participant Metadata as Metadata Runtime
     participant Validator as Validation Runtime
     participant Preview as Sandbox Runtime
     participant Publisher as Publication Capability
 
     Designer->>Studio: Edit artifact draft
-    Studio->>Metadata: Save draft
+    Studio->>DraftStore: Save draft
     Studio->>Validator: Validate artifact
     Validator-->>Studio: Validation result
     Designer->>Studio: Request preview
@@ -435,6 +436,8 @@ sequenceDiagram
     Studio->>Publisher: Publish approved version
     Publisher->>Metadata: Store immutable package
 ```
+
+Drafts are owned by Product Studio; Metadata Runtime never stores drafts. See ADR-020, ADR-006.
 
 ---
 
