@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://platform.local/schemas/shared-event-envelope-v1.schema.json",
+  "title": "SharedEventEnvelopeV1",
+  "description": "Freeze-ready shared Kafka/platform event envelope for Metadata-Driven Enterprise Digital Platform Architecture v1.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "occurredAt",
+    "aggregateType",
+    "aggregateId",
+    "aggregateVersion",
+    "correlationId",
+    "classification",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Globally unique event instance identifier."
+    },
+    "eventType": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z][A-Za-z0-9]*$",
+      "description": "Canonical event type name (e.g. PackageRegistered)."
+    },
+    "eventVersion": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Payload schema version for this eventType (SemVer recommended)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC instant when the fact occurred."
+    },
+    "tenantId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Tenant isolation key. Required for tenant-scoped facts."
+    },
+    "platformScope": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional platform-global scope when tenantId is omitted under governance exception."
+    },
+    "aggregateType": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateVersion": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "causationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"]
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-specific body. Use payload, never data."
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actorType": { "type": "string" },
+        "actorId": { "type": "string" }
+      }
+    },
+    "effectiveAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eventNamespace": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "anyOf": [
+    { "required": ["tenantId"] },
+    { "required": ["platformScope"] }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://platform.local/schemas/metadata-manifest-v1.schema.json",
+  "title": "MetadataManifestV1",
+  "description": "Immutable MetadataPackage manifest v1 for Architecture freeze.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packageId",
+    "packageType",
+    "packageName",
+    "semanticVersion",
+    "manifestVersion",
+    "schemaVersion",
+    "artifactHash",
+    "artifactReference",
+    "tenantScope",
+    "classification",
+    "createdAt",
+    "createdBy",
+    "dependencies",
+    "compatibility",
+    "evidenceHeaders"
+  ],
+  "properties": {
+    "packageId": { "type": "string", "minLength": 1 },
+    "packageType": { "type": "string", "minLength": 1 },
+    "packageName": { "type": "string", "minLength": 1 },
+    "semanticVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "manifestVersion": {
+      "type": "string",
+      "enum": ["1", "1.0", "1.0.0"]
+    },
+    "schemaVersion": { "type": "string", "minLength": 1 },
+    "artifactHash": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "artifactReference": { "type": "string", "minLength": 1 },
+    "tenantScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "tenantIds"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["SINGLE", "EXPLICIT_SET", "PLATFORM"]
+        },
+        "tenantIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "classification": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"]
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "createdBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorType", "actorId"],
+      "properties": {
+        "actorType": { "type": "string" },
+        "actorId": { "type": "string" },
+        "servicePrincipalId": { "type": "string" }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["packageId", "artifactHash"],
+        "properties": {
+          "packageId": { "type": "string", "minLength": 1 },
+          "artifactHash": {
+            "type": "string",
+            "pattern": "^sha256:[a-fA-F0-9]{64}$"
+          },
+          "semanticVersion": { "type": "string" },
+          "relationship": {
+            "type": "string",
+            "enum": ["REQUIRED", "OPTIONAL"]
+          }
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runtimeProviders"],
+      "properties": {
+        "runtimeProviders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["providerId", "versionRange"],
+            "properties": {
+              "providerId": { "type": "string" },
+              "versionRange": { "type": "string" }
+            }
+          }
+        },
+        "platformApiVersion": { "type": "string" },
+        "hubConnectorVersions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "connectorVersionId": { "type": "string" },
+              "versionRange": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "effectiveMetadata": {
+      "type": "object",
+      "description": "Non-authoritative catalogue hints only."
+    },
+    "signatureReference": {
+      "type": ["string", "null"]
+    },
+    "evidenceHeaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publicationRequestId", "validationReportRef", "correlationId"],
+      "properties": {
+        "publicationRequestId": { "type": "string", "minLength": 1 },
+        "validationReportRef": { "type": "string", "minLength": 1 },
+        "approvalRefs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "correlationId": { "type": "string", "minLength": 1 },
+        "contentType": { "type": "string" }
+      }
+    }
+  }
+}

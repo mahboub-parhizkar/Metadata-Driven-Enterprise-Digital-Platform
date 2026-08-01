@@ -1,0 +1,503 @@
+openapi: 3.0.3
+info:
+  title: Studio ↔ Metadata Runtime Handoff API v1
+  version: 1.0.0
+  description: |
+    Design-only OpenAPI for Product Studio and Metadata Runtime package lifecycle handoff.
+    Architecture freeze artifact — not an implementation specification for runnable code in this repository.
+  contact:
+    name: Enterprise Platform Architect
+servers:
+  - url: /
+    description: Relative to platform edge
+tags:
+  - name: ProductStudioPublication
+  - name: MetadataRuntimePackages
+  - name: MetadataRuntimePromotion
+  - name: MetadataRuntimeActivation
+  - name: MetadataRuntimeResolution
+paths:
+  /api/product-studio/v1/publication-requests:
+    post:
+      tags: [ProductStudioPublication]
+      operationId: createPublicationRequest
+      summary: Create a publication request from approved draft artifacts
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationRequestCreate'
+      responses:
+        '201':
+          description: Publication request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationRequest'
+        '202':
+          description: Publication request accepted for async processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationRequest'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /api/product-studio/v1/publication-requests/{publicationRequestId}:
+    get:
+      tags: [ProductStudioPublication]
+      operationId: getPublicationRequest
+      summary: Get publication request status and evidence references
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: publicationRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Publication request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationRequest'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/product-studio/v1/packages/{packageId}/promotion-requests:
+    post:
+      tags: [MetadataRuntimePromotion]
+      operationId: createPromotionRequestViaStudio
+      summary: Studio-coordinated promotion request forwarded to Metadata Runtime
+      description: |
+        Studio may expose this path for UX. Authoritative eligibility SoR remains Metadata Runtime.
+        Must not rebuild package bytes.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: packageId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionRequestCreate'
+      responses:
+        '201':
+          description: Promotion request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionRequest'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/metadata-runtime-admin/v1/packages:
+    post:
+      tags: [MetadataRuntimePackages]
+      operationId: registerPackage
+      summary: Register an immutable MetadataPackage
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageRegistrationRequest'
+      responses:
+        '201':
+          description: Package registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageRegistrationResponse'
+        '202':
+          description: Registration accepted; verification async
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageRegistrationResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /api/metadata-runtime/v1/packages/{packageId}:
+    get:
+      tags: [MetadataRuntimePackages]
+      operationId: getPackage
+      summary: Get registered package metadata (not bytes)
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: packageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Package metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageMetadata'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/metadata-runtime-admin/v1/packages/{packageId}/promotion-requests:
+    post:
+      tags: [MetadataRuntimePromotion]
+      operationId: createPromotionRequest
+      summary: Request promotion of an existing immutable package
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: packageId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionRequestCreate'
+      responses:
+        '201':
+          description: Promotion request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionRequest'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/metadata-runtime-admin/v1/activation-requests:
+    post:
+      tags: [MetadataRuntimeActivation]
+      operationId: createActivationRequest
+      summary: Request activation (effective-dated eligibility) for a package
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivationRequestCreate'
+      responses:
+        '201':
+          description: Activation request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivationRequest'
+        '202':
+          description: Activation request accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivationRequest'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /api/metadata-runtime/v1/resolution-queries:
+    post:
+      tags: [MetadataRuntimeResolution]
+      operationId: resolveMetadata
+      summary: Resolve metadata by exact multi-dimensional key
+      description: |
+        Never accepts undefined latest. Never reads Studio drafts.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolutionQuery'
+      responses:
+        '200':
+          description: Resolution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResolutionResult'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: true
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: Problem Details error (shared-error-contract-v1)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, errorCode, correlationId, retryable]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        errorCode:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string
+        requestId:
+          type: string
+        correlationId:
+          type: string
+        retryable:
+          type: boolean
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+    PublicationRequestCreate:
+      type: object
+      required: [draftWorkspaceId, rootArtifactId, targetSemanticVersion, tenantId]
+      properties:
+        draftWorkspaceId:
+          type: string
+        rootArtifactId:
+          type: string
+        targetSemanticVersion:
+          type: string
+        tenantId:
+          type: string
+        packageType:
+          type: string
+        approvalRefs:
+          type: array
+          items:
+            type: string
+    PublicationRequest:
+      type: object
+      required: [publicationRequestId, status, tenantId]
+      properties:
+        publicationRequestId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, VALIDATING, READY_TO_REGISTER, REGISTERED, FAILED, CANCELLED]
+        tenantId:
+          type: string
+        packageId:
+          type: string
+          nullable: true
+        manifestRef:
+          type: string
+          nullable: true
+        artifactHash:
+          type: string
+          nullable: true
+        correlationId:
+          type: string
+    PackageRegistrationRequest:
+      type: object
+      required:
+        - packageId
+        - artifactReference
+        - artifactHash
+        - manifest
+      properties:
+        packageId:
+          type: string
+        artifactReference:
+          type: string
+        artifactHash:
+          type: string
+        manifest:
+          type: object
+          description: Metadata Manifest v1 document
+        publicationEvidenceRef:
+          type: string
+    PackageRegistrationResponse:
+      type: object
+      required: [packageId, status]
+      properties:
+        packageId:
+          type: string
+        status:
+          type: string
+          enum: [REGISTERED, VERIFYING, FAILED]
+        verificationId:
+          type: string
+    PackageMetadata:
+      type: object
+      required: [packageId, packageType, semanticVersion, artifactHash, lifecycleStatus]
+      properties:
+        packageId:
+          type: string
+        packageType:
+          type: string
+        semanticVersion:
+          type: string
+        artifactHash:
+          type: string
+        lifecycleStatus:
+          type: string
+        tenantScope:
+          type: object
+    PromotionRequestCreate:
+      type: object
+      required: [sourceEnvironment, targetEnvironment, tenantId]
+      properties:
+        sourceEnvironment:
+          type: string
+        targetEnvironment:
+          type: string
+        tenantId:
+          type: string
+        rationale:
+          type: string
+    PromotionRequest:
+      type: object
+      required: [promotionId, packageId, status]
+      properties:
+        promotionId:
+          type: string
+        packageId:
+          type: string
+        status:
+          type: string
+          enum: [REQUESTED, APPROVED, COMPLETED, REJECTED, CANCELLED]
+        sourceEnvironment:
+          type: string
+        targetEnvironment:
+          type: string
+    ActivationRequestCreate:
+      type: object
+      required: [packageId, tenantId, environment, effectiveFrom]
+      properties:
+        packageId:
+          type: string
+        tenantId:
+          type: string
+        environment:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date-time
+        effectiveTo:
+          type: string
+          format: date-time
+          nullable: true
+        resolutionDimensions:
+          type: object
+          additionalProperties: true
+          description: Exact dimensions that will participate in resolution keys
+    ActivationRequest:
+      type: object
+      required: [activationRequestId, packageId, status]
+      properties:
+        activationRequestId:
+          type: string
+        activationId:
+          type: string
+          nullable: true
+        packageId:
+          type: string
+        status:
+          type: string
+          enum: [REQUESTED, VALIDATING, APPROVED, ACTIVE, REJECTED, CANCELLED]
+    ResolutionQuery:
+      type: object
+      required: [tenantId, environment, artifactType, effectiveAt, dimensions]
+      properties:
+        tenantId:
+          type: string
+        environment:
+          type: string
+        artifactType:
+          type: string
+        effectiveAt:
+          type: string
+          format: date-time
+        dimensions:
+          type: object
+          additionalProperties:
+            type: string
+          description: Exact key dimensions; must not include a latest selector
+        packageId:
+          type: string
+          description: Optional exact package pin; when set, still requires activation eligibility
+    ResolutionResult:
+      type: object
+      required: [resolved, packageId, artifactHash, activationId]
+      properties:
+        resolved:
+          type: boolean
+        packageId:
+          type: string
+        artifactHash:
+          type: string
+        activationId:
+          type: string
+        artifactReference:
+          type: string
+        providerRequirements:
+          type: array
+          items:
+            type: object
+            properties:
+              providerId:
+                type: string
+              versionRange:
+                type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []

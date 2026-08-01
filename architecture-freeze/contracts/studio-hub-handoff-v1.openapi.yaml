@@ -1,0 +1,510 @@
+openapi: 3.0.3
+info:
+  title: Studio ↔ Integration Hub Handoff API v1
+  version: 1.0.0
+  description: |
+    Design-only OpenAPI for Product Studio to Integration Hub design-time handoff.
+    Hub owns live resilience. Studio never sends credentials.
+    Architecture freeze artifact — not runnable implementation in this repository.
+  contact:
+    name: Enterprise Platform Architect
+servers:
+  - url: /
+    description: Relative to platform edge
+tags:
+  - name: ProductStudioIntegrationDesign
+  - name: HubDesignValidation
+  - name: HubPackageReferences
+  - name: HubMappingBindings
+  - name: HubConnectorCompatibility
+  - name: HubActivation
+paths:
+  /api/product-studio/v1/integration-designs/{designId}/commands/validate:
+    post:
+      tags: [ProductStudioIntegrationDesign]
+      operationId: validateIntegrationDesignViaStudio
+      summary: Validate an integration design draft via Studio proxy to Hub
+      description: |
+        Forwards design snapshot or published package candidate references to Hub validation.
+        Must not include credentials. Must not treat Studio as live connector SoR.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: designId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationDesignValidationRequest'
+      responses:
+        '200':
+          description: Validation completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDesignValidationResult'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/design-validations:
+    post:
+      tags: [HubDesignValidation]
+      operationId: createDesignValidation
+      summary: Validate integration design content without persisting Studio drafts as Hub SoR
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationDesignValidationRequest'
+      responses:
+        '200':
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDesignValidationResult'
+        '202':
+          description: Validation accepted async
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationDesignValidationResult'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/package-references:
+    post:
+      tags: [HubPackageReferences]
+      operationId: createPackageReference
+      summary: Register a reference to an immutable MetadataPackage for Hub consumption
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageReferenceCreate'
+      responses:
+        '201':
+          description: Package reference created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageReference'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/mapping-bindings:
+    post:
+      tags: [HubMappingBindings]
+      operationId: createMappingBinding
+      summary: Create a mapping binding for Hub execution
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MappingBindingCreate'
+      responses:
+        '201':
+          description: Mapping binding created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MappingBinding'
+        '400':
+          $ref: '#/components/responses/Problem'
+    get:
+      tags: [HubMappingBindings]
+      operationId: listMappingBindings
+      summary: List mapping bindings
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: tenantId
+          in: query
+          schema:
+            type: string
+        - name: connectorInstanceId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mapping binding list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MappingBinding'
+  /api/integration-hub/v1/mapping-bindings/{mappingBindingId}:
+    get:
+      tags: [HubMappingBindings]
+      operationId: getMappingBinding
+      summary: Get mapping binding
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: mappingBindingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mapping binding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MappingBinding'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/mapping-bindings/{mappingBindingId}/commands/activate:
+    post:
+      tags: [HubActivation]
+      operationId: activateMappingBinding
+      summary: Activate a mapping binding for Hub execution
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: mappingBindingId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivationCommand'
+      responses:
+        '200':
+          description: Binding activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MappingBinding'
+        '409':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/connector-versions/{connectorVersionId}/commands/validate:
+    post:
+      tags: [HubConnectorCompatibility]
+      operationId: validateConnectorVersion
+      summary: Validate connector version compatibility
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: connectorVersionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectorCompatibilityRequest'
+      responses:
+        '200':
+          description: Compatibility assessment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorCompatibilityResult'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /api/integration-hub/v1/connector-instances/{connectorInstanceId}/commands/activate:
+    post:
+      tags: [HubActivation]
+      operationId: activateConnectorInstance
+      summary: Activate a connector instance
+      description: |
+        Emits ConnectorInstanceActivated on success.
+        Resilience remains Hub-owned via resiliencePolicyId on the instance.
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - name: connectorInstanceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivationCommand'
+      responses:
+        '200':
+          description: Connector instance activated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectorInstance'
+        '409':
+          $ref: '#/components/responses/Problem'
+components:
+  parameters:
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: true
+      schema:
+        type: string
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+  responses:
+    Problem:
+      description: Problem Details error (shared-error-contract-v1)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status, errorCode, correlationId, retryable]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        errorCode:
+          type: string
+          description: Canonical machine code; do not emit competing code fields
+        detail:
+          type: string
+        instance:
+          type: string
+        requestId:
+          type: string
+        correlationId:
+          type: string
+        retryable:
+          type: boolean
+        fieldErrors:
+          type: array
+          items:
+            type: object
+            required: [field, code, message]
+            properties:
+              field:
+                type: string
+              code:
+                type: string
+              message:
+                type: string
+    IntegrationDesignValidationRequest:
+      type: object
+      required: [tenantId, designPayloadRef]
+      properties:
+        tenantId:
+          type: string
+        designId:
+          type: string
+        designPayloadRef:
+          type: string
+          description: Reference to design snapshot or candidate package content; not draft DB access by Hub
+        packageId:
+          type: string
+          description: Optional exact MetadataPackage id when validating published content
+        artifactHash:
+          type: string
+        connectorVersionId:
+          type: string
+        mappingVersionId:
+          type: string
+        resiliencePolicyId:
+          type: string
+          description: Hub-owned policy reference only
+      description: |
+        Must not include credentials or raw secret material.
+    IntegrationDesignValidationResult:
+      type: object
+      required: [validationId, status]
+      properties:
+        validationId:
+          type: string
+        status:
+          type: string
+          enum: [PASSED, FAILED, PASSED_WITH_WARNINGS]
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              severity:
+                type: string
+                enum: [INFO, WARNING, ERROR]
+              code:
+                type: string
+              message:
+                type: string
+        evidenceRef:
+          type: string
+    PackageReferenceCreate:
+      type: object
+      required: [tenantId, packageId, artifactHash]
+      properties:
+        tenantId:
+          type: string
+        packageId:
+          type: string
+        artifactHash:
+          type: string
+        packageType:
+          type: string
+        purpose:
+          type: string
+          enum: [MAPPING_DESIGN, CONNECTOR_DESIGN, INTEGRATION_POLICY, OTHER]
+    PackageReference:
+      type: object
+      required: [packageReferenceId, packageId, artifactHash, status]
+      properties:
+        packageReferenceId:
+          type: string
+        packageId:
+          type: string
+        artifactHash:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, REVOKED]
+    MappingBindingCreate:
+      type: object
+      required:
+        - tenantId
+        - mappingVersionId
+        - connectorVersionId
+      properties:
+        tenantId:
+          type: string
+        mappingVersionId:
+          type: string
+        connectorVersionId:
+          type: string
+        connectorInstanceId:
+          type: string
+        packageReferenceId:
+          type: string
+        operationTypes:
+          type: array
+          items:
+            type: string
+        resiliencePolicyId:
+          type: string
+          description: Hub-owned resilience policy reference; not inline retry/timeout SoR from Studio
+    MappingBinding:
+      type: object
+      required: [mappingBindingId, status, tenantId]
+      properties:
+        mappingBindingId:
+          type: string
+        tenantId:
+          type: string
+        mappingVersionId:
+          type: string
+        connectorVersionId:
+          type: string
+        connectorInstanceId:
+          type: string
+        status:
+          type: string
+          enum: [CREATED, VALIDATED, ACTIVE, SUSPENDED, REVOKED]
+        resiliencePolicyId:
+          type: string
+    ConnectorCompatibilityRequest:
+      type: object
+      required: [tenantId]
+      properties:
+        tenantId:
+          type: string
+        mappingVersionId:
+          type: string
+        packageId:
+          type: string
+        artifactHash:
+          type: string
+        targetEnvironment:
+          type: string
+    ConnectorCompatibilityResult:
+      type: object
+      required: [compatible, connectorVersionId]
+      properties:
+        connectorVersionId:
+          type: string
+        compatible:
+          type: boolean
+        findings:
+          type: array
+          items:
+            type: object
+            properties:
+              code:
+                type: string
+              message:
+                type: string
+        evidenceRef:
+          type: string
+    ActivationCommand:
+      type: object
+      properties:
+        rationale:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date-time
+    ConnectorInstance:
+      type: object
+      required: [connectorInstanceId, status, tenantId]
+      properties:
+        connectorInstanceId:
+          type: string
+        tenantId:
+          type: string
+        connectorVersionId:
+          type: string
+        status:
+          type: string
+          enum: [PROVISIONED, ACTIVE, SUSPENDED, REVOKED]
+        resiliencePolicyId:
+          type: string
+        secretReferenceIds:
+          type: array
+          items:
+            type: string
+          description: Opaque Hub secret references only; never raw secrets
+security:
+  - bearerAuth: []
