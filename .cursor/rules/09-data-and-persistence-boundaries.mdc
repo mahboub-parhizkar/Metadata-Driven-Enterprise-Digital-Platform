@@ -1,0 +1,55 @@
+---
+description: PostgreSQL module ownership, migrations, Redis non-authoritative
+globs: backend/**/db/migration/**/*,backend/platform-outbox/**/*,**/repository/**/*
+alwaysApply: false
+---
+
+
+# Data and Persistence Boundaries
+
+## Purpose
+
+Keep PostgreSQL authoritative and module-owned. Prevent cross-module data access.
+
+## Planned globs
+
+Planned globs include Flyway locations (`db/migration`) per ADR-034.
+
+Paths exist only after Phase 0 scaffolding.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-002-postgresql-default-persistence.md`
+- `architecture-freeze/adrs/ADR-P-006-service-owned-data.md`
+- `architecture-freeze/adrs/ADR-009-tenant-isolation-model.md`
+- `architecture-freeze/adrs/ADR-017-hub-no-domain-table-writes.md`
+- `docs/implementation-control/module-dependency-matrix.md`
+
+## Mandatory rules
+
+1. PostgreSQL is the default transactional SoR.
+2. Each module owns its tables/schemas; migrations owned by that module.
+3. No cross-module direct database access.
+4. Tenant-scoped entities require `tenantId` (or equivalent trusted tenant key) end to end.
+5. Redis is non-authoritative acceleration only — never SoR.
+6. Object store may hold bytes; authoritative indexes/metadata remain with owning service.
+7. Hub may write only Hub-owned stores (operations, attempts, evidence, quarantine, connector registries).
+8. Migration tool is **Flyway** (ADR-034). Do not introduce Liquibase or a second migration tool without a superseding ADR.
+
+## Prohibited actions
+
+- Shared “enterprise” tables across contexts
+- Hub writing domain schemas
+- Using Redis as source of truth
+- MongoDB (or other primary store) without superseding ADR
+
+## Validation checklist
+
+- [ ] Schema/migration path owned by module
+- [ ] Repository queries tenant-scoped where required
+- [ ] No foreign EntityManager/datasource to other modules
+- [ ] Fitness function planned for cross-module access
+
+## Stop conditions
+
+Cross-module DB access proposed; alternate primary store proposed without ADR.

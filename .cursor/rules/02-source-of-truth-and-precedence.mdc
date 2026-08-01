@@ -1,0 +1,50 @@
+---
+description: Source-of-truth precedence when architecture documents disagree
+alwaysApply: true
+---
+
+# Source of Truth and Precedence
+
+## Purpose
+
+Resolve conflicts without silent reinterpretation.
+
+## Authoritative references
+
+- `docs/implementation-control/source-of-truth-index.md`
+- `architecture-freeze/architecture-decision-register.md`
+- `AGENTS.md`
+
+## Precedence order (highest first)
+
+1. Accepted ADRs (`architecture-freeze/adrs/`)
+2. Frozen shared contracts (`architecture-freeze/contracts/`)
+3. Final architecture-freeze report
+4. Final cross-pack consistency audit
+5. Detailed bounded-context pack (`product-studio/`, `metadata-runtime/`, `integration-hub/`, `insurance-domain/`)
+6. High-level architecture views (`architecture/`, `foundation/`)
+7. Implementation-control documents (`docs/implementation-control/`)
+
+## Mandatory rules
+
+1. Cite actual repository paths — do not invent document paths.
+2. Use `architecture-freeze/canonical-glossary.md` and `event-name-map.md` for terms.
+3. Hub API/event catalogue: prefer `integration-hub/10-integration-api-and-event-catalogue.md` for Hub specifics (ADR-008/015).
+4. Insurance integration sketches bind to Hub catalogue (URI-API-013 closed).
+5. Control-pack docs cannot authorize work beyond ADR-031.
+
+## Prohibited actions
+
+- Preferring a blog-style summary over an accepted ADR
+- Closing unresolved URIs by editing freeze registers during feature work
+- Inventing contract fields not present in frozen schemas/OpenAPI
+
+## Validation checklist
+
+- [ ] Conflicting sources listed with precedence winners
+- [ ] Glossary terms used consistently
+- [ ] Contracts referenced by exact path
+
+## Stop conditions
+
+Two equal-precedence frozen sources conflict without ADR guidance — escalate; do not guess.

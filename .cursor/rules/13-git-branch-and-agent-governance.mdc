@@ -1,0 +1,48 @@
+---
+description: Git branch, worktree, and agent governance (ADR-014)
+alwaysApply: true
+---
+
+# Git Branch and Agent Governance
+
+## Purpose
+
+Keep agent-assisted delivery scoped, reviewable, and freeze-safe (ADR-014).
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-014-cursor-agent-branch-governance.md`
+- `docs/implementation-control/branch-and-worktree-strategy.md`
+- `docs/implementation-control/agent-operating-model.md`
+- `AGENTS.md`
+
+## Mandatory rules
+
+1. No direct commits to `main`.
+2. One scoped branch or worktree per agent / story.
+3. Short-lived branches; name per branch strategy doc.
+4. Explicit file ownership; do not edit unrelated modules.
+5. No force push to shared branches.
+6. No unrelated refactoring in feature PRs.
+7. No modification of frozen architecture files during implementation stories.
+8. Merge only after quality gates and human review.
+9. Secrets must never be committed (ADR-018).
+10. Architecture-affecting PRs must cite ADR IDs — or use change-control flow instead.
+
+## Prohibited actions
+
+- Force push; rewriting history on shared branches
+- Silent freeze-verdict edits
+- Multi-agent collision on the same files without ownership split
+- Mixing gated capabilities into an ADR-031 branch
+
+## Validation checklist
+
+- [ ] Branch name encodes ADR-031 (or authorizing ADR) and scope
+- [ ] File ownership listed in plan
+- [ ] No architecture-freeze decision edits in the diff
+- [ ] Quality gates identified before merge
+
+## Stop conditions
+
+Branch would require architecture edits; ownership conflict with another agent; scope expands mid-flight.

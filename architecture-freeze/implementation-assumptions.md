@@ -54,7 +54,7 @@ Bound by **ADR-P-012** and related ADRs:
 | Sync APIs | REST + OpenAPI | ADR-003 |
 | Observability | OpenTelemetry | ADR-P-012 |
 | Resilience | Resilience4j | ADR-P-012 |
-| Migrations | Flyway **or** Liquibase — choose before first migrate PR | URI-TECH-002 (open) |
+| Migrations | **Flyway** (module-owned; forward-fix; Testcontainers) | ADR-034 (URI-TECH-002 closed) |
 | Tests | Testcontainers | ADR-013 |
 | Deploy | Docker Compose | ADR-P-011 |
 | Hub API base | `/api/integration-hub/v1` | Hub pack / ADR-008 |

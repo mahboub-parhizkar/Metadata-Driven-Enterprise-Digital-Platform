@@ -1,0 +1,57 @@
+---
+description: Tenant context, secrets, and security isolation baselines
+globs: backend/platform-tenant-context/**/*,backend/**/security/**/*,backend/**/tenant/**/*
+alwaysApply: false
+---
+
+
+# Security and Tenant Isolation
+
+## Purpose
+
+Enforce trusted Tenant Context, fail-closed authz, and secrets hygiene for ADR-031.
+
+## Planned globs
+
+Planned globs: `backend/platform-tenant-context/**` plus service security packages.
+
+Paths exist only after Phase 0 scaffolding.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-009-tenant-isolation-model.md`
+- `architecture-freeze/adrs/ADR-P-007-tenant-security-boundary.md`
+- `architecture-freeze/adrs/ADR-026-tenant-context-contract-v1.md`
+- `architecture-freeze/adrs/ADR-018-hub-secrets-by-reference.md`
+- `architecture-freeze/contracts/tenant-context-contract-v1.md`
+- `architecture/05-security-architecture.md`
+- `architecture/09-tenancy-architecture.md`
+
+## Mandatory rules
+
+1. Trusted Tenant Context required for protected operations; missing/untrusted context **rejects**.
+2. Public headers alone are untrusted; owning service performs final authorization.
+3. Repositories and queries are tenant-aware for tenant-scoped resources.
+4. No raw secrets in code, logs, events, or Temporal histories — secrets by reference.
+5. No production credentials for ADR-031 demo/CI path.
+6. Simulator-only secrets (non-production) allowed for Hub simulator under ADR-031.
+7. Restricted data must not appear in logs or event payloads beyond contract allowances.
+8. Support/break-glass access is privileged, time-limited, reason-coded, audited.
+
+## Prohibited actions
+
+- Optional tenant on protected resources “for convenience”
+- Committing production credentials
+- Logging PII/secrets
+- Soft cross-tenant filtering that returns empty success instead of reject where required
+
+## Validation checklist
+
+- [ ] Tenant negative tests planned
+- [ ] Tenant context contract fields honored
+- [ ] No secret literals in diff
+- [ ] Hub simulator ops carry tenant context
+
+## Stop conditions
+
+Production credentials required; tenant model ambiguous for the resource; cross-tenant access would be needed.

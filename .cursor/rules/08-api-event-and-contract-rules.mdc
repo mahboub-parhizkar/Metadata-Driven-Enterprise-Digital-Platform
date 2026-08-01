@@ -1,0 +1,59 @@
+---
+description: REST/OpenAPI, shared Error Contract, Event Envelope, and versioning rules
+globs: contracts/openapi/**/*,contracts/events/**/*,contracts/schemas/**/*,backend/platform-shared-contracts/**/*,**/*openapi*.*
+alwaysApply: false
+---
+
+
+# API, Event, and Contract Rules
+
+## Purpose
+
+Enforce contract-first REST/OpenAPI and shared envelope/error standards.
+
+## Planned globs
+
+Planned globs: `contracts/openapi/**`, `contracts/events/**`, `contracts/schemas/**`, `backend/platform-shared-contracts/**`.
+
+Paths exist only after Phase 0 scaffolding.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-003-rest-openapi-contract-standard.md`
+- `architecture-freeze/adrs/ADR-024-shared-event-envelope-v1.md`
+- `architecture-freeze/adrs/ADR-025-shared-error-contract-v1.md`
+- `architecture-freeze/contracts/shared-event-envelope-v1.md`
+- `architecture-freeze/contracts/shared-error-contract-v1.md`
+- `architecture-freeze/event-name-map.md`
+- `architecture-freeze/shared-contract-test-definition-of-done.md`
+
+## Mandatory rules
+
+1. Sync APIs: REST + OpenAPI; expose Swagger for governed APIs.
+2. Errors use shared Error Contract v1.
+3. Material Kafka facts use shared Event Envelope v1.
+4. Version APIs and events explicitly; no silent incompatible breaks.
+5. Prefer explicit command endpoints for state-changing operations.
+6. Collection endpoints support pagination where catalogues require it.
+7. Publish Kafka facts via transactional outbox (ADR-004) — not dual-write.
+8. Consumers are idempotent (at-least-once).
+9. Hub does not publish domain business events as domain SoR; Hub publishes integration facts; domains own domain events.
+10. Contract tests follow shared-contract-test DoD.
+
+## Prohibited actions
+
+- Ad-hoc error JSON without shared contract
+- Events without envelope
+- Incompatible contract change without ADR
+- Domain events authored/owned by Hub for Proposal/Policy/Claim state
+
+## Validation checklist
+
+- [ ] OpenAPI updated before or with implementation
+- [ ] Error responses validate against shared-error schema
+- [ ] Events validate against envelope schema + event-name-map
+- [ ] Outbox used for SoR-backed publications
+
+## Stop conditions
+
+Incompatible contract change requested without ADR; Hub asked to own domain event types.

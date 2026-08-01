@@ -101,7 +101,7 @@ IDs are never deleted. Evidence companion: [`remediation-traceability-matrix.md`
 | ID | Item | Evidence / Closure | Gate | Owner | Target / Closed |
 |---|---|---|---|---|---|
 | URI-TECH-001 | ADR markdown files missing | 46 ADRs in `adrs/`; register linked | **CLOSED** 2026-07-29 | Platform | Materialized |
-| URI-TECH-002 | Flyway vs Liquibase | Studio/Runtime data | BEFORE-PROD / before first migrate PR | Platform | ADR |
+| URI-TECH-002 | Flyway vs Liquibase | ADR-034 Accepted (Flyway) | **CLOSED** 2026-08-01 | Platform | Flyway required |
 | URI-TECH-003 | Object-storage product | Runtime/Hub evidence | BEFORE-PROD | Ops | ADR |
 | URI-TECH-004 | Identity provider product | Security packs | BEFORE-PROD | Security | ADR |
 | URI-TECH-005 | Search engine product | Studio `09` | Before search feature | Platform | ADR |

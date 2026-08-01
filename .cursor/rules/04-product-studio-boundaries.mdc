@@ -1,0 +1,56 @@
+---
+description: Product Studio design-time boundaries (Draft ownership, no live side effects)
+globs: backend/product-studio-service/**/*,frontend/product-studio-ui/**/*
+alwaysApply: false
+---
+
+
+# Product Studio Boundaries
+
+## Purpose
+
+Keep Product Studio design-time only. Prevent production side effects and Draft leakage.
+
+## Planned globs
+
+Planned physical globs: `backend/product-studio-service/**`, `frontend/product-studio-ui/**` (paths not created until Phase 0 scaffolding).
+
+Paths exist only after Phase 0 scaffolding. Until then rules apply when matching files are opened.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-006-product-studio-design-time-isolation.md`
+- `architecture-freeze/adrs/ADR-020-metadata-lifecycle-ownership.md`
+- `architecture-freeze/adrs/ADR-021-studio-runtime-handoff.md`
+- `architecture-freeze/adrs/ADR-022-studio-hub-integration-design-handoff.md`
+- `architecture-freeze/contracts/studio-runtime-handoff-v1.md`
+- `architecture-freeze/contracts/studio-hub-handoff-v1.md`
+- `product-studio/`
+
+## Mandatory rules
+
+1. Studio owns mutable Drafts in Draft Workspace only.
+2. Design-time only — Studio outage must not stop activated runtime.
+3. Publication requests immutable packages; Studio may **request** activation/promotion — Runtime owns eligibility.
+4. No live credentials / live retry-timeout SoR in Studio (Hub owns live resilience).
+5. No production side effects from preview.
+6. Preview uses mocks or Hub simulators — never real payment/policy issuance/real connectors.
+7. Studio must not mutate Policy/Claim/Billing/Payment/Proposal production aggregates.
+
+## Prohibited actions
+
+- Runtime reading Studio Drafts (also enforced on Runtime side)
+- Studio owning live connector credentials
+- Preview calling real providers
+- Competing Studio package catalogue as authoritative SoR
+
+## Validation checklist
+
+- [ ] Draft APIs isolated to Studio
+- [ ] Publication uses frozen handoff contracts
+- [ ] Preview tests assert no real credentials
+- [ ] No domain SoR writes from Studio
+
+## Stop conditions
+
+Task requires live provider credentials in Studio; or Studio would become package metadata SoR.

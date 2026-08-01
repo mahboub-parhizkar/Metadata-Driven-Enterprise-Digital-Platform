@@ -1,0 +1,59 @@
+---
+description: Testing, Testcontainers, contract tests, and architecture fitness functions
+globs: backend/**/src/test/**/*,tests/**/*,frontend/**/*.spec.ts,frontend/**/*.test.ts,**/*IT.java,**/*Test.java
+alwaysApply: false
+---
+
+
+# Testing and Quality Gates
+
+## Purpose
+
+Require evidence-grade tests for ADR-031 work before merge.
+
+## Planned globs
+
+Planned globs: module tests under `backend/**/src/test/**`, `tests/**`, frontend unit tests.
+
+Paths exist only after Phase 0 scaffolding.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-013-testcontainers-repository-tests.md`
+- `architecture-freeze/shared-contract-test-definition-of-done.md`
+- `docs/implementation-control/quality-gates.md`
+- `docs/implementation-control/architecture-fitness-functions.md`
+- `docs/implementation-control/definition-of-done.md`
+- Pack test strategies: `product-studio/12`, `metadata-runtime/12`, `integration-hub/12`, `insurance-domain/15`
+
+## Mandatory rules
+
+1. Unit tests for domain/application logic.
+2. Component / module tests for boundaries.
+3. Contract tests for OpenAPI and event schemas (shared DoD).
+4. Repository/persistence tests use Testcontainers (PostgreSQL) — ADR-013.
+5. Architecture fitness functions for ownership and dependency rules.
+6. Tenant negative tests (cross-tenant reject).
+7. Idempotency tests for consumers and Hub operations.
+8. Failure-mode tests (timeouts, duplicate submissions, outbox publish failure paths as applicable).
+9. OpenAPI validation in CI quality gates (when CI exists).
+10. Event-schema validation against envelope + catalogue.
+11. Workflow replay tests where Temporal is used.
+
+## Prohibited actions
+
+- Merging without contract evidence for changed APIs/events
+- Skipping tenant negative tests for tenant-scoped resources
+- Using mocks as a substitute for Testcontainers on persistence SoR paths
+- Claiming quality gates passed without running them
+
+## Validation checklist
+
+- [ ] Test plan mapped in story (DoR/DoD)
+- [ ] Fitness functions listed for touched ownership rules
+- [ ] Simulator path covered without real credentials
+- [ ] Quality gate level identified (Plan / PR / Main)
+
+## Stop conditions
+
+Required test type cannot be satisfied within authorized scope; or gated production systems would be needed for the test.

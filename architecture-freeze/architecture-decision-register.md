@@ -89,7 +89,7 @@ Former HUB-D-001…013 map into ADR-008 and ADR-015…019 (plus Hub pack `00`–
 
 ---
 
-## 6. Lifecycle, Handoff, Contracts, Domain Ownership (ADR-020 … ADR-033)
+## 6. Lifecycle, Handoff, Contracts, Domain Ownership (ADR-020 … ADR-034)
 
 | ADR ID | Title | Decision | Status | ADR file |
 |---|---|---|---|---|
@@ -107,6 +107,7 @@ Former HUB-D-001…013 map into ADR-008 and ADR-015…019 (plus Hub pack `00`–
 | ADR-031 | Canonical First Vertical Scope | Motor Proposal/Quote + Form/Rule + Hub simulator | **Accepted** | [`adrs/ADR-031-canonical-first-vertical-scope.md`](./adrs/ADR-031-canonical-first-vertical-scope.md) |
 | ADR-032 | Document Ownership Layers | File mechanics / business evidence / Hub transport | **Accepted** | [`adrs/ADR-032-document-ownership-layers.md`](./adrs/ADR-032-document-ownership-layers.md) |
 | ADR-033 | Metadata Service Rename | Canonical name = Metadata Runtime | **Accepted** | [`adrs/ADR-033-metadata-service-rename.md`](./adrs/ADR-033-metadata-service-rename.md) |
+| ADR-034 | Flyway Migration Tool | Flyway required for schema migrations; module-owned; forward-fix | **Accepted** | [`adrs/ADR-034-flyway-migration-tool.md`](./adrs/ADR-034-flyway-migration-tool.md) |
 
 ---
 
@@ -137,7 +138,7 @@ Studio, Runtime, and Insurance confirmed decisions in packs remain in force and 
 
 ## 9. Explicit Non-Decisions (remain open)
 
-1. Flyway vs Liquibase product (URI-TECH-002).  
+1. ~~Flyway vs Liquibase product (URI-TECH-002)~~ — **CLOSED** 2026-08-01 by ADR-034 (Flyway).  
 2. IdP, object store, search engine, schema registry, KMS, SIEM products.  
 3. Broker-as-tenant vs insurer-as-tenant detail (URI-TECH-008).  
 4. Full connector marketplace / self-service SDK (DEF-PLT-005) — **minimum certification still mandatory**.  

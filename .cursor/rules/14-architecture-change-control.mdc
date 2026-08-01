@@ -1,0 +1,44 @@
+---
+description: Architecture change control — ADR proposal only, no silent freeze edits
+alwaysApply: true
+---
+
+# Architecture Change Control
+
+## Purpose
+
+Separate implementation from architecture evolution. Agents may propose ADRs; they must not amend the freeze silently.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-014-cursor-agent-branch-governance.md`
+- `architecture-freeze/controlled-revision-policy.md`
+- `docs/implementation-control/stop-and-escalation-policy.md`
+- `agent-skills/architecture-change-control/SKILL.md`
+- Command: `.cursor/commands/propose-architecture-change.md`
+
+## Mandatory rules
+
+1. Implementation agents **cannot** change frozen architecture decisions, contracts, or ownership matrices.
+2. Incompatible or ownership-changing work requires an **ADR proposal only**.
+3. Architecture changes and implementation changes must not be mixed silently in one PR.
+4. After producing an ADR proposal, the agent **stops** — no implementation of the proposed change.
+5. Compatible clarifications (non-semantic) still require human owner awareness; prefer ADR if unsure.
+6. Controlled revision of domain lifecycle/status charts follows `controlled-revision-policy.md` — still not silent agent rewrite of hard boundaries.
+
+## Prohibited actions
+
+- Editing ADR decision text to unlock a feature
+- Closing BLOCKING/BEFORE-PROD items by doc edit
+- Implementing a design that contradicts an accepted ADR “until ADR catches up”
+- Auto-approving or inventing signatures
+
+## Validation checklist
+
+- [ ] Change classified: compatible clarification vs incompatible ADR-required
+- [ ] If ADR-required: proposal artifact only; no code
+- [ ] Hard boundaries (Studio/Runtime split, Hub, tenant, envelope/error, no `latest`) untouched
+
+## Stop conditions
+
+Any need to modify `architecture-freeze/` normative content during an implementation task → propose ADR and stop.

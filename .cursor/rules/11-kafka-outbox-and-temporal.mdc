@@ -1,0 +1,56 @@
+---
+description: Kafka outbox publication and Temporal coordination boundaries
+globs: backend/platform-outbox/**/*,backend/**/outbox/**/*,backend/**/kafka/**/*,backend/**/temporal/**/*,backend/**/messaging/**/*
+alwaysApply: false
+---
+
+
+# Kafka, Outbox, and Temporal
+
+## Purpose
+
+Keep Kafka as fact bus via outbox; keep Temporal as coordination only.
+
+## Planned globs
+
+Planned globs: `backend/platform-outbox/**` and service messaging packages.
+
+Paths exist only after Phase 0 scaffolding.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-004-kafka-transactional-outbox.md`
+- `architecture-freeze/adrs/ADR-005-temporal-coordination-boundary.md`
+- `architecture-freeze/adrs/ADR-023-temporal-multi-owner.md`
+- `architecture-freeze/adrs/ADR-024-shared-event-envelope-v1.md`
+- `architecture-freeze/contracts/shared-event-envelope-v1.md`
+
+## Mandatory rules
+
+1. Kafka publishes facts; aggregate-changing commands prefer transactional outbox (same DB transaction).
+2. Delivery is at-least-once; consumers must be idempotent.
+3. Material events use shared Event Envelope v1.
+4. Temporal coordinates multi-step processes only — not business SoR.
+5. Workflows must be deterministic; do not store Policy/Proposal/Claim truth in workflow state.
+6. Activities call owning service/Hub REST APIs — Activities must not open foreign JDBC.
+7. Domain and Hub Temporal ownership remain separate (queues/namespaces/ID prefixes — ADR-023).
+8. Temporal is not a substitute event bus.
+9. Use Temporal under ADR-031 only where explicitly required for the vertical path.
+
+## Prohibited actions
+
+- Dual-write DB + Kafka without outbox for SoR commands
+- Activities writing domain DBs directly
+- Treating Temporal history as business audit SoR
+- Mixing domain and Hub task queues without isolation
+
+## Validation checklist
+
+- [ ] Outbox row written with aggregate
+- [ ] Consumer duplicate tests
+- [ ] Workflow replay tests where Temporal used
+- [ ] Activity boundaries use OpenAPI-governed APIs
+
+## Stop conditions
+
+Temporal proposed as SoR; outbox skipped “temporarily”; domain/Hub workflow ownership unclear.

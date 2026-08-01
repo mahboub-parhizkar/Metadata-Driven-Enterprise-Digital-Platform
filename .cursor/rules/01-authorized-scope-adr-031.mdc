@@ -1,0 +1,69 @@
+---
+description: ADR-031 authorized vs gated vs prohibited implementation scope
+alwaysApply: true
+---
+
+# Authorized Scope — ADR-031
+
+## Purpose
+
+Constrain implementation to the canonical first vertical and required foundations.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-031-canonical-first-vertical-scope.md`
+- `architecture-freeze/adrs/ADR-019-hub-simulators-before-real-connectors.md`
+- `docs/implementation-control/implementation-authorization.md`
+- `docs/implementation-control/authorized-scope-matrix.md`
+- `architecture-freeze/deferred-capabilities.md`
+
+## Scope matrix (summary)
+
+| Status | Meaning |
+|---|---|
+| **AUTHORIZED** | May implement under ADR-031 |
+| **REQUIRED_FOUNDATION** | May implement only as needed for ADR-031 path |
+| **DESIGN_REFERENCE_ONLY** | Architecture may be read; do not implement production path |
+| **CONDITIONALLY_GATED** | Needs later ADR + authorization |
+| **PROHIBITED** | Must not implement under this control pack |
+| **DEFERRED** | Explicitly deferred (DEF-*); promote only via governance |
+
+### AUTHORIZED
+
+Motor Proposal/Quote; Form Runtime Provider; Rule/Decision Runtime Provider; VerifyVehicle canonical op via **Hub simulator**; Studio/Runtime/Hub foundations required for that path.
+
+### REQUIRED_FOUNDATION
+
+Tenant Context; shared Error Contract; shared Event Envelope; Metadata Manifest; PostgreSQL module ownership; transactional outbox; Kafka publication; OpenAPI/Swagger; Temporal only where explicitly required; Testcontainers; observability/security baselines; architecture fitness functions; local Compose; CI quality gates.
+
+### CONDITIONALLY_GATED / PROHIBITED (not authorized now)
+
+Production Policy issuance; production Billing/Payment/Collections/Commission/Claims; production regulatory/accounting integrations; **real** external provider connectors (vehicle, payment, identity, signature, notification, broad claims networks); legacy provider migration cutovers.
+
+### DEFERRED
+
+See `architecture-freeze/deferred-capabilities.md` (e.g. DEF-INS-001 Reinsurance, DEF-PLT-001 K8s, DEF-PLT-006 full provider pack set beyond Form+Rule/Decision).
+
+## Mandatory rules
+
+1. Every task must map to AUTHORIZED or REQUIRED_FOUNDATION — or stop.
+2. Simulators-before-real-connectors (ADR-019) is mandatory for ADR-031.
+3. Do not claim M1 success via production Billing/Claims/Policy issuance.
+4. Classify UNKNOWN scope as stop — never invent authorization.
+
+## Prohibited actions
+
+- Implementing real provider connectors under ADR-031
+- Implementing production Policy/Billing/Payment/Claims under ADR-031
+- Expanding M1 via silent backlog inflation
+
+## Validation checklist
+
+- [ ] ADR-031 cited
+- [ ] Capability status assigned from matrix
+- [ ] No gated/prohibited capability in plan
+- [ ] Foundations limited to what ADR-031 path needs
+
+## Stop conditions
+
+No authorizing ADR; gated/prohibited capability; UNKNOWN classification.

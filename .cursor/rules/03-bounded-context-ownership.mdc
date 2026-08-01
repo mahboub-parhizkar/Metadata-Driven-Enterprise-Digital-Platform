@@ -1,0 +1,60 @@
+---
+description: Bounded-context ownership and anti-corruption boundaries
+alwaysApply: true
+---
+
+# Bounded-Context Ownership
+
+## Purpose
+
+Enforce ownership so modules do not corrupt each other’s systems of record.
+
+## Authoritative references
+
+- `architecture-freeze/final-architecture-freeze-report.md` §7 Canonical Ownership Matrix
+- `architecture-freeze/adrs/ADR-001-modular-monolith-starting-model.md`
+- `architecture-freeze/adrs/ADR-P-005-domain-vs-platform-ownership.md`
+- `architecture-freeze/adrs/ADR-P-006-service-owned-data.md`
+- `architecture-freeze/adrs/ADR-008-integration-hub-external-system-boundary.md`
+- `architecture-freeze/adrs/ADR-017-hub-no-domain-table-writes.md`
+- `architecture-freeze/adrs/ADR-006-product-studio-design-time-isolation.md`
+- `architecture-freeze/adrs/ADR-020-metadata-lifecycle-ownership.md`
+
+## Mandatory ownership
+
+| Concern | Owner |
+|---|---|
+| Draft / revision / review | Product Studio |
+| Package metadata + promotion eligibility + activation + resolution | Metadata Runtime |
+| External connectors / mappings / routing / resilience / canonical ops | Integration Hub |
+| Proposal / Quote business state | Proposal and Quote (Insurance) |
+| Policy / Claim / Billing / Payment / Party / Insurance Document evidence | Owning insurance context |
+| Workflow history | Temporal (domain vs Hub isolated — ADR-023) |
+
+## Mandatory rules
+
+1. No cross-context repository / schema access.
+2. No shared mutable aggregates across contexts.
+3. Hub must not write domain tables (ADR-017).
+4. Runtime must not read Studio Drafts (ADR-006/007/020).
+5. Studio must not execute live production connectors or hold live retry/credentials SoR (ADR-022).
+6. Provider SDKs and provider-specific DTOs stay inside Integration Hub ACL.
+7. Cross-context interaction via REST / Kafka / Temporal ports — never shared tables.
+
+## Prohibited actions
+
+- Cross-module JDBC / repository access
+- Hub domain writes
+- Runtime Draft access
+- Studio runtime execution of live providers
+- Provider SDK leakage into domain or Studio modules
+
+## Validation checklist
+
+- [ ] Owning context named for every aggregate mutation
+- [ ] Dependencies match `docs/implementation-control/module-dependency-matrix.md`
+- [ ] No foreign schema migrations in the owning module PR
+
+## Stop conditions
+
+New bounded context required; ownership ambiguous between packs; provider type would leak outside Hub.

@@ -1,0 +1,50 @@
+---
+description: Frozen architecture baseline and ADR precedence for all agent work
+alwaysApply: true
+---
+
+# Architecture Baseline
+
+## Purpose
+
+Bind all agent and human work to the accepted architecture freeze. Prevent silent redesign.
+
+## Authoritative references
+
+- `architecture-freeze/architecture-freeze-summary.md`
+- `architecture-freeze/final-architecture-freeze-report.md`
+- `architecture-freeze/final-cross-pack-consistency-audit.md`
+- `architecture-freeze/adrs/`
+- `architecture-freeze/contracts/`
+- `AGENTS.md`
+
+## Mandatory rules
+
+1. Baseline identity:
+   - Enterprise Platform Architecture v1.0
+   - Insurance Domain Architecture v1.0
+   - Binding date: **2026-08-01**
+   - Freeze Pack Revision: **1.4.0** (Accepted with Controlled Revision Expectation)
+2. Accepted ADRs outrank packs, views, and control docs.
+3. Frozen shared contracts outrank narrative pack text for API/event/schema shape.
+4. Do not reinterpret, simplify, replace, or silently override frozen decisions.
+5. Incompatible change requires an ADR proposal and Architecture Council process — never “fix forward” in code.
+6. BEFORE-PROD / TRACKED items in `architecture-freeze/unresolved-items-register.md` remain open; do not close or waive them in implementation PRs.
+
+## Prohibited actions
+
+- Editing `architecture-freeze/` decision meaning during feature implementation
+- Inventing new architecture versions or baselines
+- Treating Freeze Pack 1.3.0 candidate language as superseding 1.4.0 acceptance
+- Mixing architecture amendments into feature commits without ADR proposal
+
+## Validation checklist
+
+- [ ] Task cites binding baseline and Freeze Pack 1.4.0
+- [ ] Authorizing ADR identified
+- [ ] No architecture-file edits planned for implementation stories
+- [ ] Conflicts escalate; do not invent resolution
+
+## Stop conditions
+
+Stop if two frozen sources conflict, or if the task requires changing architecture files.

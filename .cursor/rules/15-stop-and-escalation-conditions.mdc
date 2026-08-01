@@ -1,0 +1,60 @@
+---
+description: Mandatory stop and escalation conditions for agents
+alwaysApply: true
+---
+
+# Stop and Escalation Conditions
+
+## Purpose
+
+Agents must stop rather than guess when control boundaries are at risk.
+
+## Authoritative references
+
+- `docs/implementation-control/stop-and-escalation-policy.md`
+- `AGENTS.md`
+- `docs/implementation-control/authorized-scope-matrix.md`
+
+## Mandatory stop conditions
+
+Stop immediately when any of the following is true:
+
+1. No ADR authorizes the work.
+2. Work touches gated production areas (Policy/Billing/Payment/Claims/real connectors).
+3. Two frozen sources conflict and precedence does not resolve them.
+4. A new bounded context would be required.
+5. A provider-specific type would leak outside Integration Hub.
+6. Cross-module database access would be introduced.
+7. An event or API contract would change incompatibly without ADR.
+8. A new technology outside ADR-P-012 would be introduced.
+9. Architecture files would need modification to proceed.
+10. A real provider connector would be created under ADR-031.
+11. Scope classification is **UNKNOWN**.
+12. Production credentials or raw secrets would be required for ADR-031 CI/demo path.
+
+## Escalation output (required)
+
+When stopping, emit:
+
+```text
+STOP
+Reason:
+Authorizing ADR (or none):
+Conflicting / missing sources:
+Requested vs authorized scope:
+Recommended next step: (ADR proposal | human architecture review | re-scope story)
+Artifacts produced (plan only / ADR proposal / none):
+Code modification allowed: NO
+```
+
+## Prohibited actions
+
+- Continuing with a “temporary” exception
+- Weakening tenant isolation or authz to unblock a demo
+- Skipping ADR because “it is faster”
+
+## Validation checklist
+
+- [ ] Stop reason mapped to a listed condition
+- [ ] Escalation block completed
+- [ ] No partial implementation of gated capability left behind

@@ -1,0 +1,57 @@
+---
+description: Metadata Runtime package lifecycle, resolution, and provider registry boundaries
+globs: backend/metadata-runtime-service/**/*,backend/metadata-form-provider/**/*,backend/metadata-rule-decision-provider/**/*
+alwaysApply: false
+---
+
+
+# Metadata Runtime Boundaries
+
+## Purpose
+
+Protect immutable package lifecycle, exact resolution, and Runtime Provider Registry separation.
+
+## Planned globs
+
+Planned physical globs: `backend/metadata-runtime-service/**`, `backend/metadata-form-provider/**`, `backend/metadata-rule-decision-provider/**`.
+
+Paths exist only after Phase 0 scaffolding. Until then rules apply when matching files are opened.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-007-immutable-published-metadata-packages.md`
+- `architecture-freeze/adrs/ADR-020-metadata-lifecycle-ownership.md`
+- `architecture-freeze/adrs/ADR-027-metadata-manifest-v1.md`
+- `architecture-freeze/contracts/metadata-manifest-v1.md`
+- `architecture-freeze/providers/form-provider-architecture.md`
+- `architecture-freeze/providers/rule-decision-provider-architecture.md`
+- `metadata-runtime/`
+
+## Mandatory rules
+
+1. Package Registry ownership: Metadata Runtime is authoritative package metadata SoR.
+2. Published packages are immutable (content-addressed / hashed).
+3. Resolution uses **exact** multi-dimensional keys.
+4. Undefined **`latest`** resolution is forbidden.
+5. No Draft fallback on cache miss or any failure path.
+6. Activation creates eligibility; does not mutate package bytes.
+7. Runtime Provider Registry (Form / Rule / Decision engines) is **distinct** from Hub Connector Registry.
+8. Under ADR-031, implement Form + Rule/Decision providers only (DEF-PLT-006 for others).
+
+## Prohibited actions
+
+- Mutating published package bytes in place
+- Resolving via undefined `latest`
+- Reading Studio Draft Workspace
+- Collapsing Runtime Provider Registry into Hub connectors
+
+## Validation checklist
+
+- [ ] Manifest conforms to metadata-manifest-v1
+- [ ] Resolution rejects missing exact keys
+- [ ] Fitness: no Draft queries from Runtime
+- [ ] Provider type limited to Form + Rule/Decision for ADR-031
+
+## Stop conditions
+
+Need for additional provider types beyond Form+Rule/Decision; or desire to use `latest` resolution.

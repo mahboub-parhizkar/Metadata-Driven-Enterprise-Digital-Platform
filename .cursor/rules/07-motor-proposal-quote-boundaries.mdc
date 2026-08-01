@@ -1,0 +1,55 @@
+---
+description: Motor Proposal/Quote ownership and ADR-031 vertical constraints
+globs: backend/insurance-core-proposal-quote/**/*,backend/insurance-core/**/*
+alwaysApply: false
+---
+
+
+# Motor Proposal / Quote Boundaries
+
+## Purpose
+
+Keep Proposal/Quote as pre-contract SoR. Block Policy/Billing/Payment/Claims creep under ADR-031.
+
+## Planned globs
+
+Planned physical globs: `backend/insurance-core-proposal-quote/**`, `backend/insurance-core/**` (assembly must not host foreign SoR).
+
+Paths exist only after Phase 0 scaffolding. Until then rules apply when matching files are opened.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-031-canonical-first-vertical-scope.md`
+- `insurance-domain/05-proposal-and-quote-architecture.md`
+- `insurance-domain/12-insurance-integration-map.md`
+- `architecture-freeze/adrs/ADR-008-integration-hub-external-system-boundary.md`
+- `architecture-freeze/providers/form-provider-architecture.md`
+- `architecture-freeze/providers/rule-decision-provider-architecture.md`
+
+## Mandatory rules
+
+1. Proposal and Quote owns pre-contract business state (Proposal, Proposal Version, Quote, validity, acceptance, withdrawal, expiration, evidence links as defined in pack).
+2. No production Policy issuance under ADR-031.
+3. No Billing or Payment activation under ADR-031.
+4. Use Form and Rule/Decision **Runtime Providers** for metadata-driven form/rule execution.
+5. Use VerifyVehicle **only** through Hub canonical Integration Operation (simulator).
+6. No direct provider calls from Proposal/Quote modules.
+7. Apply Hub outcomes via domain commands — Hub does not write Proposal tables.
+
+## Prohibited actions
+
+- Production Policy/Billing/Payment/Claims implementation in this vertical slice
+- Embedding provider SDKs in Proposal/Quote
+- Treating form submission alone as the Proposal aggregate without domain rules
+- Calling provider URLs directly
+
+## Validation checklist
+
+- [ ] Aggregate mutations owned by Proposal/Quote module schema
+- [ ] VerifyVehicle path goes through Hub API
+- [ ] Form/Rule resolution via Metadata Runtime providers
+- [ ] Tests assert no Policy issuance / Payment activation
+
+## Stop conditions
+
+Story requires Policy issuance, Billing, Payment, Claims, or real vehicle provider.

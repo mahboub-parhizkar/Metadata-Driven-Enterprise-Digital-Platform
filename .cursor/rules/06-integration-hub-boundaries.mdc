@@ -1,0 +1,61 @@
+---
+description: Integration Hub external boundary, canonical ops, simulator-only under ADR-031
+globs: backend/integration-hub-service/**/*,backend/integration-hub-verify-vehicle-simulator/**/*
+alwaysApply: false
+---
+
+
+# Integration Hub Boundaries
+
+## Purpose
+
+Enforce Hub as sole external-system boundary. Under ADR-031: simulator only — no real connectors.
+
+## Planned globs
+
+Planned physical globs: `backend/integration-hub-service/**`, `backend/integration-hub-verify-vehicle-simulator/**`.
+
+Paths exist only after Phase 0 scaffolding. Until then rules apply when matching files are opened.
+
+## Authoritative references
+
+- `architecture-freeze/adrs/ADR-008-integration-hub-external-system-boundary.md`
+- `architecture-freeze/adrs/ADR-015-hub-canonical-operations.md`
+- `architecture-freeze/adrs/ADR-016-hub-connector-definition-version-instance.md`
+- `architecture-freeze/adrs/ADR-017-hub-no-domain-table-writes.md`
+- `architecture-freeze/adrs/ADR-018-hub-secrets-by-reference.md`
+- `architecture-freeze/adrs/ADR-019-hub-simulators-before-real-connectors.md`
+- `architecture-freeze/adrs/ADR-022-studio-hub-integration-design-handoff.md`
+- `integration-hub/`
+
+## Mandatory rules
+
+1. Domains invoke **Canonical Integration Operations** (e.g. VerifyVehicle); Hub owns Operation + Attempt.
+2. Connector Definition / Version / Instance model required; mappings versioned.
+3. Provider-specific DTOs isolated behind Hub ACL.
+4. Hub owns routing, resilience, evidence, idempotency, callbacks, files (within Hub stores).
+5. Secrets by reference (ADR-018) — no raw secrets in code, events, or workflow history.
+6. Under ADR-031: **VerifyVehicle Provider Simulator only** — no real vehicle provider connector.
+7. Hub never writes domain tables (Proposal/Policy/Claim/Payment/…).
+8. Hub does not own business approvals or domain workflows.
+9. Hub does not emit domain business events as if Hub owned domain state; Hub emits integration facts; domain applies via commands.
+10. API base: `/api/integration-hub/v1`.
+
+## Prohibited actions
+
+- Real provider connector under ADR-031
+- Domain-embedded provider SDK
+- Hub JDBC/repositories against domain schemas
+- Unversioned mappings or connectors
+- Studio owning live retry/credentials
+
+## Validation checklist
+
+- [ ] VerifyVehicle uses canonical op + Attempt records
+- [ ] Simulator behind same contracts as future real connector
+- [ ] No domain schema migrations in Hub
+- [ ] Idempotency and evidence covered by tests
+
+## Stop conditions
+
+Request to implement a real provider; Hub would write domain state; provider DTO would leak to domain modules.
